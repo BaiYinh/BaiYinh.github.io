@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化学专业英语 - 单词速记 & 拼写训练</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .option-btn.correct {
+            background-color: #10b981 !important;
+            color: white !important;
+            border-color: #10b981 !important;
+        }
+        .option-btn.wrong {
+            background-color: #ef4444 !important;
+            color: white !important;
+            border-color: #ef4444 !important;
+        }
+        .option-btn.correct .option-en,
+        .option-btn.wrong .option-en {
+            color: rgba(255,255,255,0.8) !important;
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .spell-input {
+            caret-color: transparent;
+            color: transparent;
+            background: transparent;
+            position: relative;
+            z-index: 2;
+            letter-spacing: 0.15em;
+        }
+        .spell-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        .spell-input.error {
+            border-color: #ef4444 !important;
+        }
+        .spell-input.correct {
+            border-color: #10b981 !important;
+        }
+        /* 反馈层 - 使用 flex 居中，每个字符固定宽度 */
+        .char-feedback-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            letter-spacing: 0.15em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+            transition: none; /* 防止缩放时卡顿 */
+        }
+        .char-feedback-layer span {
+            display: inline-block;
+            width: 1.4rem;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .char-correct {
+            color: #10b981;
+            border-bottom: 3px solid #10b981;
+        }
+        .char-error {
+            color: #ef4444;
+            border-bottom: 3px solid #ef4444;
+        }
+        .char-pending {
+            border-bottom: 3px solid #d1d5db;
+            color: transparent;
+        }
+        .char-hint {
+            color: #d1d5db;
+            border-bottom: 2px solid #d1d5db;
+        }
+        .etymology-box {
+            border-left: 4px solid #8b5cf6;
+            background: #f5f3ff;
+        }
+        .mode-tab {
+            transition: all 0.2s ease;
+        }
+        .mode-tab.active {
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+        }
+        .spell-wrapper {
+            overflow: visible;
+            width: 100%;
+        }
+
+        /* ===== 响应式 + 防跳动布局 ===== */
+        #quizArea {
+            display: flex;
+            flex-direction: column;
+            min-height: 60vh; /* 手机和电脑都自适应 */
+        }
+        #quizMode {
+            flex: 1;
+        }
+        #spellMode {
+            flex: 1;
+        }
+        #explanation {
+            flex-shrink: 0;
+            height: 180px;
+            overflow: auto;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            margin-top: 12px;
+            padding: 0 4px;
+        }
+        #explanation.visible {
+            visibility: visible;
+            opacity: 1;
+        }
+        /* 移动端适配 */
+        @media (max-width: 480px) {
+            #explanation {
+                height: 160px;
+            }
+            #quizArea {
+                min-height: 50vh;
+                padding: 1.25rem !important;
+            }
+        }
+        /* 修复内部内容的边距 */
+        #explanation .space-y-4 > * + * {
+            margin-top: 10px;
+        }
+        #explanation .bg-gray-50 {
+            padding: 10px 14px;
+        }
+        #explanation .etymology-box {
+            padding: 10px 14px;
+        }
+        #wordDisplay, #spellZhDisplay {
+            line-height: 1.2;    /* 统一行高 */
+            min-height: 2.4rem;  /* 防止字体大小不同导致高度变化 */
+        }
+    </style>
+</head>
+<body class="flex justify-center p-4 pt-6 sm:pt-10 items-start min-h-screen">
+    <div class="w-full max-w-xl">
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-3 sm:p-4 mb-4 sm:mb-6 text-white">
+            <div class="flex justify-between items-center mb-3">
+                <h1 class="text-base sm:text-xl font-bold">化学专业英语速记</h1>
+                <button id="menuBtn" class="text-xs sm:text-sm bg-white/20 px-3 py-1 rounded-full hover:bg-white/30 transition">
+                    章节选择
+                </button>
+            </div>
+            <div class="flex bg-white/10 rounded-lg p-1 mb-3">
+                <button class="mode-tab active flex-1 py-1.5 sm:py-2 rounded-md text-xs sm:text-sm" data-mode="quiz">选择题模式</button>
+                <button class="mode-tab flex-1 py-1.5 sm:py-2 rounded-md text-xs sm:text-sm" data-mode="spell">拼写练习模式</button>
+            </div>
+            <div class="flex justify-between text-xs sm:text-sm mb-2">
+                <span id="chapterInfo">第 1 章 · 基础化学术语</span>
+                <span id="progressText">0 / 30</span>
+            </div>
+            <div class="w-full bg-white/20 rounded-full h-2">
+                <div id="progressBar" class="progress-bar bg-white h-2 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div id="quizArea" class="bg-white rounded-3xl shadow-2xl p-5 sm:p-8 mb-4 sm:mb-6 fade-in">
+            <div id="quizMode">
+                <div class="text-center mb-6">
+                    <div class="text-xs sm:text-sm text-gray-400 mb-2">请选择正确的中文释义</div>
+                    <h2 id="wordDisplay" class="text-3xl sm:text-4xl font-bold text-gray-800 mb-4">atom</h2>
+                    <div id="phonetic" class="text-gray-500 text-base sm:text-lg mb-0">/ˈætəm/</div>
+                </div>
+                <div class="space-y-2 sm:space-y-3" id="optionsContainer">
+                    <button class="option-btn w-full text-left p-3 sm:p-4 border-2 border-gray-200 rounded-xl text-gray-700 font-medium bg-white text-sm sm:text-base" data-index="0"><span>A. 原子</span></button>
+                    <button class="option-btn w-full text-left p-3 sm:p-4 border-2 border-gray-200 rounded-xl text-gray-700 font-medium bg-white text-sm sm:text-base" data-index="1"><span>B. 分子</span></button>
+                    <button class="option-btn w-full text-left p-3 sm:p-4 border-2 border-gray-200 rounded-xl text-gray-700 font-medium bg-white text-sm sm:text-base" data-index="2"><span>C. 离子</span></button>
+                    <button class="option-btn w-full text-left p-3 sm:p-4 border-2 border-gray-200 rounded-xl text-gray-700 font-medium bg-white text-sm sm:text-base" data-index="3"><span>D. 电子</span></button>
+                </div>
+            </div>
+
+            <div id="spellMode" class="hidden">
+                <div class="text-center mb-4 sm:mb-6">
+                    <div class="text-xs sm:text-sm text-gray-400 mb-2">请根据中文释义拼写英文单词</div>
+                    <h2 id="spellZhDisplay" class="text-2xl sm:text-3xl font-bold text-gray-800 mb-3 sm:mb-4">原子</h2>
+                    <button id="toggleWordBtn" class="text-xs sm:text-sm text-purple-600 hover:text-purple-700 mb-3 sm:mb-4">显示英文提示</button>
+                    <div id="spellWordHint" class="hidden mb-3" style="display:none;">
+                        <div id="spellEnHint" class="text-xl sm:text-2xl font-bold text-gray-400 mono">atom</div>
+                        <div id="spellPhoneticHint" class="text-gray-400 text-sm sm:text-base">/ˈætəm/</div>
+                    </div>
+                    <div class="relative mb-3 sm:mb-4 spell-wrapper">
+                        <div id="charFeedbackLayer" class="char-feedback-layer"></div>
+                        <input
+                            type="text"
+                            id="spellInput"
+                            class="spell-input w-full text-center text-xl sm:text-2xl py-2.5 sm:py-3 px-3 sm:px-4 border-2 border-gray-200 rounded-xl mono bg-transparent"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                    </div>
+                </div>
+                <div class="flex justify-between text-xs sm:text-sm text-gray-500">
+                    <span>输入正确自动进入下一题</span>
+                    <span id="errorCount">错误次数：0</span>
+                </div>
+            </div>
+
+            <!-- 解释区域（固定高度，防跳动） -->
+            <div id="explanation" class="space-y-3 sm:space-y-4">
+                <div class="bg-gray-50 rounded-xl">
+                    <div class="font-semibold text-gray-800 mb-1 text-sm sm:text-base">正确答案</div>
+                    <div id="correctAnswer" class="text-green-600 font-medium text-sm sm:text-base"></div>
+                </div>
+                <div class="etymology-box rounded-r-xl">
+                    <div class="font-semibold text-purple-800 mb-1 sm:mb-2 text-sm sm:text-base">📚 构词法 & 词根拆解</div>
+                    <div id="etymologyText" class="text-purple-700 text-xs sm:text-sm"></div>
+                    <div id="exampleDisplay" class="text-sm text-gray-600 mt-2 hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex gap-2 sm:gap-3">
+            <button id="wrongBookBtn" class="flex-1 bg-white/10 backdrop-blur text-white py-2.5 sm:py-3 rounded-xl font-medium hover:bg-white/20 transition text-sm sm:text-base">📕 错题本 <span id="wrongCount">0</span></button>
+            <button id="nextBtn" class="flex-1 bg-white text-purple-600 py-2.5 sm:py-3 rounded-xl font-medium hover:bg-gray-50 transition disabled:opacity-50 text-sm sm:text-base" disabled>下一个 →</button>
+        </div>
+
+        <!-- 模态框 -->
+        <div id="chapterModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 w-full max-w-md fade-in">
+                <h3 class="text-lg sm:text-xl font-bold mb-4 text-gray-800">选择章节</h3>
+                <div class="space-y-2" id="chapterList"></div>
+                <button id="closeChapterModal" class="w-full mt-4 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 text-sm">关闭</button>
+            </div>
+        </div>
+
+        <div id="wrongModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 w-full max-w-md max-h-[80vh] overflow-y-auto fade-in">
+                <h3 class="text-lg sm:text-xl font-bold mb-4 text-gray-800">📕 错题本</h3>
+                <div id="wrongList" class="space-y-2"><div class="text-gray-500 text-center py-8 text-sm">暂无错题</div></div>
+                <div class="flex gap-2 mt-4">
+                    <button id="practiceWrongBtn" class="flex-1 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm">重练错题</button>
+                    <button id="clearWrongBtn" class="flex-1 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 text-sm">清空错题</button>
+                </div>
+                <button id="closeWrongModal" class="w-full mt-2 py-2 border border-gray-300 rounded-lg text-gray-600 hover:bg-gray-50 text-sm">关闭</button>
+            </div>
+        </div>
+
+        <div id="completeModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 w-full max-w-md text-center fade-in">
+                <div class="text-4xl sm:text-5xl mb-4">🎉</div>
+                <h3 class="text-xl sm:text-2xl font-bold mb-2 text-gray-800">本章完成！</h3>
+                <div id="completeStats" class="text-gray-500 mb-6 text-sm sm:text-base">正确率：100%</div>
+                <div class="space-y-3">
+                    <button id="retryChapterBtn" class="w-full py-2.5 sm:py-3 bg-purple-600 text-white rounded-xl font-medium hover:bg-purple-700 text-sm sm:text-base">重新练习本章</button>
+                    <button id="nextChapterBtn" class="w-full py-2.5 sm:py-3 border-2 border-purple-600 text-purple-600 rounded-xl font-medium hover:bg-purple-50 text-sm sm:text-base">进入下一章 →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chapters = [
+            {
+                name: "基础化学术语",
+                words: [
+                    { en: "atom", phonetic: "/ˈætəm/", zh: "原子", etymology: "词根拆解：a-（不，无）+ tom（切割）；字面义「不可分割的最小粒子」，古希腊哲学认为原子是物质最小单位", derivatives: ["atomic 原子的", "atomize 使雾化", "atomization 雾化作用", "atomism 原子论"], synonyms: ["particle 粒子", "corpuscle 微粒"], antonyms: [] },
+                    { en: "molecule", phonetic: "/ˈmɒlɪkjuːl/", zh: "分子", etymology: "词根拆解：mole（质量，块）+ -cule（指小后缀）；极小的物质颗粒→分子", derivatives: ["molecular 分子的", "moleculear 分子级的", "molecularity 分子性"], synonyms: ["particle 微粒", "monomer 单体"], antonyms: [] },
+                    { en: "ion", phonetic: "/ˈaɪən/", zh: "离子", etymology: "词根拆解：源自希腊语 ion（行走）；因带电而在电场中移动的粒子", derivatives: ["ionic 离子的", "ionize 电离", "ionization 电离作用", "anion 阴离子", "cation 阳离子"], synonyms: ["charged particle 带电粒子"], antonyms: [] },
+                    { en: "electron", phonetic: "/ɪˈlektrɒn/", zh: "电子", etymology: "词根拆解：electro-（电）+ -on（基本粒子后缀）；带负电的基本粒子", derivatives: ["electronic 电子的", "electricity 电", "electrode 电极", "electrolyte 电解质"], synonyms: [], antonyms: ["proton 质子"] },
+                    { en: "proton", phonetic: "/ˈprəʊtɒn/", zh: "质子", etymology: "词根拆解：prot-（第一，原始）+ -on（基本粒子后缀）；带正电的核子", derivatives: ["protonic 质子的", "protonate 质子化", "protonation 质子化作用"], synonyms: [], antonyms: ["electron 电子"] },
+                    { en: "neutron", phonetic: "/ˈnjuːtrɒn/", zh: "中子", etymology: "词根拆解：neutr-（中性的）+ -on（基本粒子后缀）；不带电的核子", derivatives: ["neutronic 中子的", "neutral 中性的", "neutralize 中和"], synonyms: [], antonyms: [] },
+                    { en: "element", phonetic: "/ˈelɪmənt/", zh: "元素", etymology: "词根拆解：e-（出）+ lement（生长）；构成物质的基本成分", derivatives: ["elemental 基本的", "elementary 基础的", "trace element 微量元素"], synonyms: ["substance 物质", "component 组分"], antonyms: ["compound 化合物"] },
+                    { en: "compound", phonetic: "/ˈkɒmpaʊnd/", zh: "化合物", etymology: "词根拆解：com-（共同）+ pound（放置）；放在一起的物质→化合物", derivatives: ["compoundable 可化合的", "chemical compound 化合物"], synonyms: ["mixture 混合物"], antonyms: ["element 单质"] },
+                    { en: "mixture", phonetic: "/ˈmɪkstʃə/", zh: "混合物", etymology: "词根拆解：mix（混合）+ -ture（名词后缀）；多种物质混合而成的体系", derivatives: ["mix 混合", "mixed 混合的", "homogeneous mixture 均相混合物"], synonyms: ["blend 混合物", "combination 组合体"], antonyms: ["pure substance 纯净物"] },
+                    { en: "solution", phonetic: "/səˈluːʃn/", zh: "溶液", etymology: "词根拆解：solu-（溶解，松开）+ -tion（名词后缀）；溶质溶解于溶剂形成的均相体系", derivatives: ["solve 溶解", "soluble 可溶的", "solute 溶质", "solvent 溶剂"], synonyms: ["liquid mixture 液态混合物"], antonyms: ["suspension 悬浊液"] },
+                    { en: "solvent", phonetic: "/ˈsɒlvənt/", zh: "溶剂", etymology: "词根拆解：solu-（溶解）+ -ent（表物后缀）；能溶解其他物质的液体", derivatives: ["solvency 溶解能力", "dissolve 溶解"], synonyms: ["dissolvent 溶剂"], antonyms: ["solute 溶质"] },
+                    { en: "solute", phonetic: "/ˈsɒljuːt/", zh: "溶质", etymology: "词根拆解：solu-（溶解）+ -te（表物后缀）；被溶剂溶解的物质", derivatives: ["solubility 溶解度", "soluble 可溶的"], synonyms: ["dissolved substance 溶解物"], antonyms: ["solvent 溶剂"] },
+                    { en: "catalyst", phonetic: "/ˈkætəlɪst/", zh: "催化剂", etymology: "词根拆解：cata-（向下，完全）+ lyst（分解，松开）；加速反应但自身不消耗的物质", derivatives: ["catalyze 催化", "catalysis 催化作用", "catalytic 催化的"], synonyms: ["accelerator 促进剂"], antonyms: ["inhibitor 抑制剂"] },
+                    { en: "reaction", phonetic: "/riˈækʃn/", zh: "反应", etymology: "词根拆解：re-（回，反）+ act（作用）+ -ion（名词后缀）；物质间相互作用产生变化", derivatives: ["react 反应", "reactive 活泼的", "reactivity 反应活性"], synonyms: ["chemical change 化学变化"], antonyms: [] },
+                    { en: "equilibrium", phonetic: "/ˌiːkwɪˈlɪbriəm/", zh: "平衡", etymology: "词根拆解：equi-（相等）+ libr（天平，平衡）+ -ium（名词后缀）；正逆反应速率相等的状态", derivatives: ["equilibrate 使平衡", "equilibrium constant 平衡常数"], synonyms: ["balance 平衡"], antonyms: ["disequilibrium 不平衡"] },
+                    { en: "concentration", phonetic: "/ˌkɒnsnˈtreɪʃn/", zh: "浓度", etymology: "词根拆解：con-（共同）+ centr（中心）+ -ation（名词后缀）；单位体积内溶质的量", derivatives: ["concentrate 浓缩", "concentrated 浓的", "dilute 稀释的"], synonyms: ["density 密度"], antonyms: ["dilution 稀释度"] },
+                    { en: "density", phonetic: "/ˈdensəti/", zh: "密度", etymology: "词根拆解：dens（浓密）+ -ity（名词后缀）；单位体积的质量", derivatives: ["dense 稠密的", "densify 致密化"], synonyms: ["specific gravity 比重"], antonyms: [] },
+                    { en: "viscosity", phonetic: "/vɪˈskɒsəti/", zh: "黏度", etymology: "词根拆解：visc（黏的）+ -osity（名词后缀）；流体抵抗流动的性质", derivatives: ["viscous 黏稠的", "viscometer 黏度计"], synonyms: ["consistency 稠度"], antonyms: ["fluidity 流动性"] },
+                    { en: "solubility", phonetic: "/ˌsɒljuˈbɪləti/", zh: "溶解度", etymology: "词根拆解：solu-（溶解）+ -bility（可…性）；一定温度下溶质的最大溶解量", derivatives: ["soluble 可溶的", "insoluble 不溶的"], synonyms: ["dissolvability 溶解性"], antonyms: ["insolubility 不溶性"] },
+                    { en: "precipitate", phonetic: "/prɪˈsɪpɪteɪt/", zh: "沉淀", etymology: "词根拆解：pre-（向前）+ cipit（头，落下）+ -ate（动词/名词后缀）；从溶液中析出固体", derivatives: ["precipitation 沉淀作用", "precipitant 沉淀剂"], synonyms: ["sediment 沉积物"], antonyms: ["dissolve 溶解"] },
+                    { en: "atomic mass", phonetic: "/əˈtɒmɪk mæs/", zh: "原子量", etymology: "组合词：atomic（原子的）+ mass（质量）；原子的相对质量", derivatives: ["atomic weight 原子量", "molar mass 摩尔质量"], synonyms: [], antonyms: [] },
+                    { en: "molecular weight", phonetic: "/məˈlekjələ weɪt/", zh: "分子量", etymology: "组合词：molecular（分子的）+ weight（重量）；分子的相对质量", derivatives: ["molar mass 摩尔质量", "relative molecular mass 相对分子质量"], synonyms: [], antonyms: [] },
+                    { en: "chemical formula", phonetic: "/ˈkemɪkl ˈfɔːmjələ/", zh: "化学式", etymology: "组合词：chemical（化学的）+ formula（公式）；用元素符号表示物质组成的式子", derivatives: ["molecular formula 分子式", "structural formula 结构式"], synonyms: [], antonyms: [] },
+                    { en: "chemical equation", phonetic: "/ˈkemɪkl ɪˈkweɪʒn/", zh: "化学方程式", etymology: "组合词：chemical（化学的）+ equation（等式）；用化学式表示化学反应的式子", derivatives: ["balanced equation 配平方程式"], synonyms: [], antonyms: [] },
+                    { en: "state of matter", phonetic: "/steɪt ɒv ˈmætə/", zh: "物态", etymology: "组合词：state（状态）+ matter（物质）；物质存在的形态", derivatives: ["solid 固态", "liquid 液态", "gas 气态"], synonyms: ["phase 相态"], antonyms: [] },
+                    { en: "melting point", phonetic: "/ˈmeltɪŋ pɔɪnt/", zh: "熔点", etymology: "组合词：melting（熔化）+ point（点）；晶体由固态变为液态的温度", derivatives: ["melting 熔化", "fusion 熔融"], synonyms: ["fusion point 熔点"], antonyms: ["freezing point 凝固点"] },
+                    { en: "boiling point", phonetic: "/ˈbɔɪlɪŋ pɔɪnt/", zh: "沸点", etymology: "组合词：boiling（沸腾）+ point（点）；液体蒸气压等于外界气压的温度", derivatives: ["boiling 沸腾", "vaporization 汽化"], synonyms: [], antonyms: ["condensation point 冷凝点"] },
+                    { en: "sublimation", phonetic: "/ˌsʌblɪˈmeɪʃn/", zh: "升华", etymology: "词根拆解：sub-（向上）+ lim（门槛，界限）+ -ation；不经过液态直接由固态变气态", derivatives: ["sublime 升华", "sublimate 升华物"], synonyms: [], antonyms: ["deposition 凝华"] },
+                    { en: "condensation", phonetic: "/ˌkɒndenˈseɪʃn/", zh: "冷凝", etymology: "词根拆解：con-（共同）+ dens（浓密）+ -ation；气态变为液态的过程", derivatives: ["condense 冷凝", "condensate 冷凝液"], synonyms: ["liquefaction 液化"], antonyms: ["evaporation 蒸发"] },
+                    { en: "evaporation", phonetic: "/ɪˌvæpəˈreɪʃn/", zh: "蒸发", etymology: "词根拆解：e-（出）+ vapor（蒸汽）+ -ation；液态表面缓慢变为气态", derivatives: ["evaporate 蒸发", "vapor 蒸汽", "vapor pressure 蒸气压"], synonyms: ["vaporization 汽化"], antonyms: ["condensation 冷凝"] }
+                ]
+            },
+            {
+                name: "元素与无机物",
+                words: [
+                    { en: "hydrogen", phonetic: "/ˈhaɪdrədʒən/", zh: "氢", etymology: "词根拆解：hydro-（水）+ gen（产生）；产生水的元素，氢气燃烧生成水", derivatives: ["hydride 氢化物", "hydrogenate 氢化", "hydrogenation 氢化作用"], synonyms: [], antonyms: [] },
+                    { en: "oxygen", phonetic: "/ˈɒksɪdʒən/", zh: "氧", etymology: "词根拆解：oxy-（酸）+ gen（产生）；曾认为氧是所有酸的组成元素", derivatives: ["oxide 氧化物", "oxidize 氧化", "oxidation 氧化作用"], synonyms: [], antonyms: ["hydrogen 氢"] },
+                    { en: "nitrogen", phonetic: "/ˈnaɪtrədʒən/", zh: "氮", etymology: "词根拆解：nitro-（硝石）+ gen（产生）；从硝石中发现的元素", derivatives: ["nitride 氮化物", "nitrate 硝酸盐", "nitrogenous 含氮的"], synonyms: [], antonyms: [] },
+                    { en: "carbon", phonetic: "/ˈkɑːbən/", zh: "碳", etymology: "词根拆解：源自拉丁语 carbo（炭）；有机化合物的核心元素", derivatives: ["carbonate 碳酸盐", "carbonic 碳的", "carbohydrate 碳水化合物"], synonyms: [], antonyms: [] },
+                    { en: "sulfur", phonetic: "/ˈsʌlfə/", zh: "硫", etymology: "词根拆解：源自拉丁语 sulfur（硫磺）；淡黄色非金属元素", derivatives: ["sulfide 硫化物", "sulfate 硫酸盐", "sulfuric 含硫的"], synonyms: ["sulphur 硫（英式）"], antonyms: [] },
+                    { en: "chlorine", phonetic: "/ˈklɔːriːn/", zh: "氯", etymology: "词根拆解：chloro-（绿色）+ -ine（元素后缀）；黄绿色有毒气体", derivatives: ["chloride 氯化物", "chlorate 氯酸盐", "chlorination 氯化"], synonyms: [], antonyms: [] },
+                    { en: "sodium", phonetic: "/ˈsəʊdiəm/", zh: "钠", etymology: "词根拆解：源自 soda（苏打）+ -ium（金属元素后缀）；碱金属元素", derivatives: ["soda 苏打", "sodium chloride 氯化钠"], synonyms: [], antonyms: [] },
+                    { en: "potassium", phonetic: "/pəˈtæsiəm/", zh: "钾", etymology: "词根拆解：源自 potash（钾碱）+ -ium（金属元素后缀）；碱金属元素", derivatives: ["potash 钾碱", "potassium hydroxide 氢氧化钾"], synonyms: [], antonyms: [] },
+                    { en: "calcium", phonetic: "/ˈkælsiəm/", zh: "钙", etymology: "词根拆解：calc（石灰）+ -ium（金属元素后缀）；从石灰中发现的碱土金属", derivatives: ["calcify 钙化", "calcium oxide 氧化钙", "limestone 石灰石"], synonyms: [], antonyms: [] },
+                    { en: "magnesium", phonetic: "/mæɡˈniːziəm/", zh: "镁", etymology: "词根拆解：源自 magnesia（镁土）+ -ium（金属元素后缀）；轻金属元素", derivatives: ["magnesia 氧化镁", "magnesium alloy 镁合金"], synonyms: [], antonyms: [] },
+                    { en: "aluminum", phonetic: "/ˌæljəˈmɪniəm/", zh: "铝", etymology: "词根拆解：alumina（氧化铝）+ -ium（金属元素后缀）；地壳含量最高的金属", derivatives: ["alumina 氧化铝", "aluminium 铝（英式）"], synonyms: ["aluminium 铝"], antonyms: [] },
+                    { en: "iron", phonetic: "/ˈaɪən/", zh: "铁", etymology: "词根拆解：源自古英语 iren；过渡金属，应用最广泛的金属", derivatives: ["ferric 三价铁的", "ferrous 二价铁的", "iron oxide 氧化铁"], synonyms: ["ferrum 铁（拉丁名）"], antonyms: [] },
+                    { en: "copper", phonetic: "/ˈkɒpə/", zh: "铜", etymology: "词根拆解：源自 Cyprus（塞浦路斯），古代主要产铜地；紫红色过渡金属", derivatives: ["cupric 铜的", "copper sulfate 硫酸铜"], synonyms: ["cuprum 铜（拉丁名）"], antonyms: [] },
+                    { en: "zinc", phonetic: "/zɪŋk/", zh: "锌", etymology: "词根拆解：源自德语 Zink；蓝白色过渡金属，常用于镀锌", derivatives: ["zincate 锌酸盐", "zinc oxide 氧化锌", "galvanize 镀锌"], synonyms: [], antonyms: [] },
+                    { en: "silver", phonetic: "/ˈsɪlvə/", zh: "银", etymology: "词根拆解：源自古英语 seolfor；贵金属，导电性最好的金属", derivatives: ["argent 银的", "silver nitrate 硝酸银"], synonyms: ["argentum 银（拉丁名）"], antonyms: [] },
+                    { en: "oxide", phonetic: "/ˈɒksaɪd/", zh: "氧化物", etymology: "词根拆解：ox-（氧）+ -ide（化合物后缀）；氧与另一种元素组成的化合物", derivatives: ["oxidation 氧化", "peroxide 过氧化物"], synonyms: [], antonyms: [] },
+                    { en: "hydroxide", phonetic: "/haɪˈdrɒksaɪd/", zh: "氢氧化物", etymology: "词根拆解：hydro-（氢）+ ox-（氧）+ -ide（化合物后缀）；含氢氧根的化合物", derivatives: ["hydroxyl 羟基", "alkali 碱"], synonyms: [], antonyms: [] },
+                    { en: "sulfate", phonetic: "/ˈsʌlfeɪt/", zh: "硫酸盐", etymology: "词根拆解：sulfur（硫）+ -ate（含氧酸盐后缀）；含硫酸根的盐类", derivatives: ["sulfuric acid 硫酸", "sulfite 亚硫酸盐"], synonyms: [], antonyms: ["sulfide 硫化物"] },
+                    { en: "nitrate", phonetic: "/ˈnaɪtreɪt/", zh: "硝酸盐", etymology: "词根拆解：nitro-（氮）+ -ate（含氧酸盐后缀）；含硝酸根的盐类", derivatives: ["nitric acid 硝酸", "nitrite 亚硝酸盐"], synonyms: [], antonyms: ["nitride 氮化物"] },
+                    { en: "carbonate", phonetic: "/ˈkɑːbəneɪt/", zh: "碳酸盐", etymology: "词根拆解：carbon（碳）+ -ate（含氧酸盐后缀）；含碳酸根的盐类", derivatives: ["carbonic acid 碳酸", "bicarbonate 碳酸氢盐"], synonyms: [], antonyms: [] },
+                    { en: "phosphorus", phonetic: "/ˈfɒsfərəs/", zh: "磷", etymology: "词根拆解：phos-（光）+ phorus（携带）；白磷在暗处发光", derivatives: ["phosphate 磷酸盐", "phosphoric acid 磷酸"], synonyms: [], antonyms: [] },
+                    { en: "silicon", phonetic: "/ˈsɪlɪkən/", zh: "硅", etymology: "词根拆解：silex（燧石，硅石）+ -on（非金属后缀）；半导体核心材料", derivatives: ["silica 二氧化硅", "silicate 硅酸盐", "silicone 硅酮"], synonyms: ["silicium 硅"], antonyms: [] },
+                    { en: "bromine", phonetic: "/ˈbrəʊmiːn/", zh: "溴", etymology: "词根拆解：bromo-（恶臭）+ -ine（卤素后缀）；红棕色液态卤素", derivatives: ["bromide 溴化物", "bromate 溴酸盐"], synonyms: [], antonyms: [] },
+                    { en: "iodine", phonetic: "/ˈaɪədiːn/", zh: "碘", etymology: "词根拆解：iodo-（紫色）+ -ine（卤素后缀）；紫黑色固态卤素", derivatives: ["iodide 碘化物", "iodate 碘酸盐", "tincture of iodine 碘酒"], synonyms: [], antonyms: [] },
+                    { en: "hydrochloric acid", phonetic: "/ˌhaɪdrəˈklɒrɪk ˈæsɪd/", zh: "盐酸", etymology: "组合词：hydro-（氢）+ chloric（氯的）+ acid（酸）；氯化氢水溶液", derivatives: ["HCl 氯化氢", "muriatic acid 盐酸（俗名）"], synonyms: [], antonyms: ["sodium hydroxide 氢氧化钠"] },
+                    { en: "sulfuric acid", phonetic: "/sʌlˈfjʊərɪk ˈæsɪd/", zh: "硫酸", etymology: "组合词：sulfur（硫）+ -ic（酸后缀）+ acid（酸）；工业之母，强酸", derivatives: ["sulfate 硫酸盐", "sulfurous acid 亚硫酸"], synonyms: ["vitriol 矾酸"], antonyms: [] },
+                    { en: "nitric acid", phonetic: "/ˈnaɪtrɪk ˈæsɪd/", zh: "硝酸", etymology: "组合词：nitro-（氮）+ -ic（酸后缀）+ acid（酸）；强氧化性强酸", derivatives: ["nitrate 硝酸盐", "nitrous acid 亚硝酸"], synonyms: ["aqua fortis 强水"], antonyms: [] },
+                    { en: "sodium hydroxide", phonetic: "/ˈsəʊdiəm haɪˈdrɒksaɪd/", zh: "氢氧化钠", etymology: "组合词：sodium（钠）+ hydroxide（氢氧化物）；强碱，俗称烧碱、火碱", derivatives: ["caustic soda 烧碱", "lye 碱液"], synonyms: [], antonyms: ["hydrochloric acid 盐酸"] },
+                    { en: "ammonia", phonetic: "/əˈməʊniə/", zh: "氨", etymology: "词根拆解：源自埃及 Ammon 神庙，附近发现氯化铵；无色有刺激性气味气体", derivatives: ["ammonium 铵根", "ammonia water 氨水", "ammoniacal 氨的"], synonyms: [], antonyms: [] },
+                    { en: "sodium chloride", phonetic: "/ˈsəʊdiəm ˈklɔːraɪd/", zh: "氯化钠", etymology: "组合词：sodium（钠）+ chloride（氯化物）；食盐的主要成分", derivatives: ["table salt 食盐", "brine 盐水"], synonyms: ["common salt 食盐"], antonyms: [] }
+                ]
+            },
+            {
+                name: "有机化学",
+                words: [
+                    { en: "alkane", phonetic: "/ˈælkeɪn/", zh: "烷烃", etymology: "词根拆解：alkyl（烷基）+ -ane（饱和烃后缀）；只含单键的饱和烃", derivatives: ["alkene 烯烃", "alkyne 炔烃", "alkyl 烷基"], synonyms: ["paraffin 石蜡烃"], antonyms: ["alkene 烯烃"] },
+                    { en: "alkene", phonetic: "/ˈælkiːn/", zh: "烯烃", etymology: "词根拆解：alkyl（烷基）+ -ene（含双键后缀）；含有碳碳双键的不饱和烃", derivatives: ["olefin 烯烃", "double bond 双键", "addition 加成反应"], synonyms: ["olefin 烯烃"], antonyms: ["alkane 烷烃"] },
+                    { en: "alkyne", phonetic: "/ˈælkaɪn/", zh: "炔烃", etymology: "词根拆解：alkyl（烷基）+ -yne（含三键后缀）；含有碳碳三键的不饱和烃", derivatives: ["triple bond 三键", "acetylene 乙炔"], synonyms: ["acetylene 炔烃"], antonyms: ["alkane 烷烃"] },
+                    { en: "aromatic", phonetic: "/ˌærəˈmætɪk/", zh: "芳香族的", etymology: "词根拆解：aroma（香气）+ -tic（形容词后缀）；含苯环结构的化合物，早期多有香味", derivatives: ["arene 芳烃", "aryl 芳基", "aromaticity 芳香性"], synonyms: ["arenic 芳族的"], antonyms: ["aliphatic 脂肪族的"] },
+                    { en: "benzene", phonetic: "/ˈbenziːn/", zh: "苯", etymology: "词根拆解：benzoin（安息香）+ -ene；最简单的芳香烃，平面六元环结构", derivatives: ["phenyl 苯基", "benzoic acid 苯甲酸", "benzyl 苄基"], synonyms: ["benzol 苯"], antonyms: [] },
+                    { en: "alcohol", phonetic: "/ˈælkəhɒl/", zh: "醇", etymology: "词根拆解：源自阿拉伯语 al-kuhul（锑粉）；后引申为含羟基的有机化合物", derivatives: ["hydroxyl 羟基", "aliphatic alcohol 脂肪醇", "ethanol 乙醇"], synonyms: ["ol 醇类"], antonyms: [] },
+                    { en: "aldehyde", phonetic: "/ˈældɪhaɪd/", zh: "醛", etymology: "词根拆解：alcohol（醇）+ dehydrogenatum（脱氢）；醇脱氢生成的含醛基化合物", derivatives: ["aldehyde group 醛基", "formaldehyde 甲醛", "acetaldehyde 乙醛"], synonyms: ["aldehyde group 醛基"], antonyms: ["ketone 酮"] },
+                    { en: "ketone", phonetic: "/ˈkiːtəʊn/", zh: "酮", etymology: "词根拆解：源自德语 Keton；羰基与两个烃基相连的化合物", derivatives: ["carbonyl 羰基", "acetone 丙酮", "ketone group 酮基"], synonyms: [], antonyms: ["aldehyde 醛"] },
+                    { en: "carboxylic acid", phonetic: "/ˌkɑːbɒkˈsɪlɪk ˈæsɪd/", zh: "羧酸", etymology: "词根拆解：carbo-（碳）+ oxy-（氧）+ -ic + acid；含羧基的有机酸", derivatives: ["carboxyl group 羧基", "carboxylate 羧酸盐", "acetic acid 乙酸"], synonyms: ["organic acid 有机酸"], antonyms: [] },
+                    { en: "ester", phonetic: "/ˈestə/", zh: "酯", etymology: "词根拆解：源自德语 Essigäther（醋醚）；羧酸与醇脱水生成的化合物，多有果香", derivatives: ["esterification 酯化反应", "esterify 酯化", "ethyl acetate 乙酸乙酯"], synonyms: [], antonyms: [] },
+                    { en: "amine", phonetic: "/əˈmiːn/", zh: "胺", etymology: "词根拆解：ammonia（氨）+ -ine；氨的氢被烃基取代的有机化合物", derivatives: ["amino group 氨基", "amino acid 氨基酸", "primary amine 伯胺"], synonyms: [], antonyms: [] },
+                    { en: "amide", phonetic: "/ˈæmaɪd/", zh: "酰胺", etymology: "词根拆解：acyl（酰基）+ amide（胺）；羧酸羟基被氨基取代的化合物", derivatives: ["amide bond 酰胺键", "peptide bond 肽键", "acetamide 乙酰胺"], synonyms: [], antonyms: [] },
+                    { en: "ether", phonetic: "/ˈiːθə/", zh: "醚", etymology: "词根拆解：源自拉丁语 aether（苍天，以太）；氧原子连接两个烃基的化合物", derivatives: ["diethyl ether 乙醚", "epoxide 环氧化物", "etherification 醚化"], synonyms: [], antonyms: [] },
+                    { en: "halogenation", phonetic: "/ˌhælədʒəˈneɪʃn/", zh: "卤化反应", etymology: "词根拆解：halo-（盐，卤素）+ gen（产生）+ -ation；引入卤素原子的反应", derivatives: ["halogen 卤素", "chlorination 氯化", "bromination 溴化"], synonyms: [], antonyms: ["dehalogenation 脱卤"] },
+                    { en: "polymerization", phonetic: "/ˌpɒlɪməraɪˈzeɪʃn/", zh: "聚合反应", etymology: "词根拆解：poly-（多）+ mer（部分）+ -ization；小分子单体合成高分子的反应", derivatives: ["polymer 聚合物", "monomer 单体", "addition polymerization 加聚"], synonyms: [], antonyms: ["depolymerization 解聚"] },
+                    { en: "isomer", phonetic: "/ˈaɪsəmə/", zh: "异构体", etymology: "词根拆解：iso-（相同）+ mer（部分）；分子式相同但结构不同的化合物", derivatives: ["isomerism 异构现象", "structural isomer 构造异构体", "stereoisomer 立体异构体"], synonyms: [], antonyms: [] },
+                    { en: "stereochemistry", phonetic: "/ˌsteriəʊˈkemɪstri/", zh: "立体化学", etymology: "词根拆解：stereo-（立体的）+ chemistry（化学）；研究分子空间结构的分支", derivatives: ["stereoisomer 立体异构体", "configuration 构型", "conformation 构象"], synonyms: [], antonyms: [] },
+                    { en: "chiral", phonetic: "/ˈkaɪrəl/", zh: "手性的", etymology: "词根拆解：chir（手）+ -al（形容词后缀）；像左右手一样镜像对称但不能重合", derivatives: ["chirality 手性", "enantiomer 对映体", "achiral 非手性的"], synonyms: ["handed 手性的"], antonyms: ["achiral 非手性的"] },
+                    { en: "enantiomer", phonetic: "/ɪˈnæntiəmə/", zh: "对映异构体", etymology: "词根拆解：enantio-（相反）+ mer（部分）；互为镜像且不能重合的立体异构体", derivatives: ["enantioselective 对映选择性的", "racemate 外消旋体"], synonyms: ["optical isomer 旋光异构体"], antonyms: ["diastereomer 非对映体"] },
+                    { en: "functional group", phonetic: "/ˈfʌŋkʃənl ɡruːp/", zh: "官能团", etymology: "组合词：functional（功能的）+ group（基团）；决定有机物化学性质的原子团", derivatives: ["functionalization 官能化", "reactive group 活性基团"], synonyms: ["reactive group 活性基团"], antonyms: [] },
+                    { en: "methane", phonetic: "/ˈmiːθeɪn/", zh: "甲烷", etymology: "词根拆解：meth-（甲）+ -ane（烷烃后缀）；最简单的烷烃，天然气主要成分", derivatives: ["methyl 甲基", "methanol 甲醇", "methoxy 甲氧基"], synonyms: ["marsh gas 沼气"], antonyms: [] },
+                    { en: "ethane", phonetic: "/ˈiːθeɪn/", zh: "乙烷", etymology: "词根拆解：eth-（乙）+ -ane（烷烃后缀）；含两个碳的烷烃", derivatives: ["ethyl 乙基", "ethanol 乙醇", "ethylene 乙烯"], synonyms: [], antonyms: [] },
+                    { en: "ethene", phonetic: "/ˈiːθiːn/", zh: "乙烯", etymology: "词根拆解：eth-（乙）+ -ene（烯烃后缀）；最简单的烯烃，化工基础原料", derivatives: ["ethylene 乙烯", "ethyl 乙基", "polyethylene 聚乙烯"], synonyms: ["ethylene 乙烯"], antonyms: ["ethyne 乙炔"] },
+                    { en: "ethyne", phonetic: "/ˈiːθaɪn/", zh: "乙炔", etymology: "词根拆解：eth-（乙）+ -yne（炔烃后缀）；最简单的炔烃，俗称电石气", derivatives: ["acetylene 乙炔", "ethynyl 乙炔基"], synonyms: ["acetylene 乙炔"], antonyms: ["ethene 乙烯"] },
+                    { en: "ethanol", phonetic: "/ˈeθənɒl/", zh: "乙醇", etymology: "词根拆解：eth-（乙）+ an（烷）+ -ol（醇后缀）；俗称酒精，最常见的醇", derivatives: ["ethyl alcohol 乙醇", "alcohol 酒精", "acetaldehyde 乙醛"], synonyms: ["ethyl alcohol 酒精"], antonyms: [] },
+                    { en: "acetic acid", phonetic: "/əˈsiːtɪk ˈæsɪd/", zh: "乙酸", etymology: "词根拆解：acetum（醋）+ -ic + acid；食醋的主要有机酸成分", derivatives: ["ethanoic acid 乙酸", "acetate 乙酸盐", "acetyl 乙酰基"], synonyms: ["ethanoic acid 乙酸"], antonyms: [] },
+                    { en: "acetone", phonetic: "/ˈæsɪtəʊn/", zh: "丙酮", etymology: "词根拆解：acetum（醋）+ -one（酮后缀）；最简单的酮，常用有机溶剂", derivatives: ["propanone 丙酮", "carbonyl 羰基"], synonyms: ["propanone 丙酮"], antonyms: [] },
+                    { en: "phenol", phonetic: "/ˈfiːnɒl/", zh: "苯酚", etymology: "词根拆解：pheno-（苯）+ -ol（醇后缀）；羟基直接连在苯环上的化合物", derivatives: ["phenyl 苯基", "phenolic 酚醛的", "hydroquinone 对苯二酚"], synonyms: ["carbolic acid 石炭酸"], antonyms: [] },
+                    { en: "aniline", phonetic: "/ˈænɪliːn/", zh: "苯胺", etymology: "词根拆解：anil（靛蓝）+ -ine；氨基连在苯环上的芳香胺", derivatives: ["phenylamine 苯胺", "amino 氨基", "aniline dye 苯胺染料"], synonyms: ["phenylamine 苯胺"], antonyms: [] },
+                    { en: "nucleophilic substitution", phonetic: "/ˌnjuːkliəˈfɪlɪk ˌsʌbstɪˈtjuːʃn/", zh: "亲核取代", etymology: "组合词：nucleophilic（亲核的）+ substitution（取代）；亲核试剂进攻底物的取代反应", derivatives: ["nucleophile 亲核试剂", "SN1 单分子亲核取代", "SN2 双分子亲核取代"], synonyms: [], antonyms: ["electrophilic substitution 亲电取代"] }
+                ]
+            },
+            {
+                name: "分析化学",
+                words: [
+                    { en: "titration", phonetic: "/taɪˈtreɪʃn/", zh: "滴定", etymology: "词根拆解：titre（滴定度）+ -ation；用标准溶液测定待测物浓度的方法", derivatives: ["titrate 滴定", "titrant 滴定剂", "titrator 滴定仪"], synonyms: ["volumetric titration 容量滴定"], antonyms: [] },
+                    { en: "spectroscopy", phonetic: "/spekˈtrɒskəpi/", zh: "光谱学", etymology: "词根拆解：spectro-（光谱）+ -scopy（观测法）；利用光谱分析物质的学科", derivatives: ["spectrum 光谱", "spectrophotometer 分光光度计", "UV-Vis 紫外可见光谱"], synonyms: ["spectrometry 光谱法"], antonyms: [] },
+                    { en: "chromatography", phonetic: "/ˌkrəʊməˈtɒɡrəfi/", zh: "色谱法", etymology: "词根拆解：chromato-（颜色）+ graphy（记录法）；最初用于分离有色物质", derivatives: ["chromatogram 色谱图", "column chromatography 柱色谱", "TLC 薄层色谱"], synonyms: ["chromatographic analysis 色谱分析"], antonyms: [] },
+                    { en: "calibration", phonetic: "/ˌkælɪˈbreɪʃn/", zh: "校准", etymology: "词根拆解：caliber（口径，刻度）+ -ation；对仪器刻度进行校正的过程", derivatives: ["calibrate 校准", "calibration curve 校准曲线", "standard 标准品"], synonyms: ["standardization 标定"], antonyms: [] },
+                    { en: "standard solution", phonetic: "/ˈstændəd səˈluːʃn/", zh: "标准溶液", etymology: "组合词：standard（标准的）+ solution（溶液）；浓度准确已知的溶液", derivatives: ["standard substance 基准物质", "primary standard 基准物"], synonyms: [], antonyms: [] },
+                    { en: "indicator", phonetic: "/ˈɪndɪkeɪtə/", zh: "指示剂", etymology: "词根拆解：in-（向内）+ dic（说，指示）+ -ator；通过颜色变化指示终点的试剂", derivatives: ["indicate 指示", "pH indicator pH指示剂", "phenolphthalein 酚酞"], synonyms: [], antonyms: [] },
+                    { en: "absorbance", phonetic: "/əbˈzɔːbəns/", zh: "吸光度", etymology: "词根拆解：ab-（离开）+ sorb（吸收）+ -ance；物质对光的吸收程度", derivatives: ["absorb 吸收", "absorption 吸收", "transmittance 透光率"], synonyms: ["optical density 光密度"], antonyms: ["transmittance 透光率"] },
+                    { en: "wavelength", phonetic: "/ˈweɪvleŋθ/", zh: "波长", etymology: "组合词：wave（波）+ length（长度）；相邻波峰间的距离", derivatives: ["frequency 频率", "nanometer 纳米"], synonyms: [], antonyms: [] },
+                    { en: "mass spectrometry", phonetic: "/mæs spekˈtrɒmətri/", zh: "质谱法", etymology: "组合词：mass（质量）+ spectrometry（光谱测定法）；按质荷比分离分析的方法", derivatives: ["mass spectrometer 质谱仪", "m/z 质荷比", "MS 质谱"], synonyms: [], antonyms: [] },
+                    { en: "NMR", phonetic: "/ˌen em ˈɑː/", zh: "核磁共振", etymology: "缩写：Nuclear Magnetic Resonance；利用原子核自旋分析结构的谱学技术", derivatives: ["1H NMR 氢谱", "13C NMR 碳谱", "chemical shift 化学位移"], synonyms: ["nuclear magnetic resonance 核磁共振"], antonyms: [] },
+                    { en: "qualitative analysis", phonetic: "/ˈkwɒlɪtətɪv əˈnæləsɪs/", zh: "定性分析", etymology: "组合词：qualitative（性质的）+ analysis（分析）；鉴定物质组成成分的分析", derivatives: ["qualitative 定性的", "identification 鉴定"], synonyms: [], antonyms: ["quantitative analysis 定量分析"] },
+                    { en: "quantitative analysis", phonetic: "/ˈkwɒntɪtətɪv əˈnæləsɪs/", zh: "定量分析", etymology: "组合词：quantitative（数量的）+ analysis（分析）；测定各组分含量的分析", derivatives: ["quantitative 定量的", "determination 测定"], synonyms: [], antonyms: ["qualitative analysis 定性分析"] },
+                    { en: "precision", phonetic: "/prɪˈsɪʒn/", zh: "精密度", etymology: "词根拆解：pre-（预先）+ cis（切割）+ -ion；多次测量结果的接近程度", derivatives: ["precise 精密的", "repeatability 重复性"], synonyms: ["repeatability 重现性"], antonyms: ["accuracy 准确度"] },
+                    { en: "accuracy", phonetic: "/ˈækjərəsi/", zh: "准确度", etymology: "词根拆解：ac-（朝向）+ cur（关心，准确）+ -acy；测量值与真实值的接近程度", derivatives: ["accurate 准确的", "error 误差"], synonyms: ["exactness 精确度"], antonyms: ["precision 精密度"] },
+                    { en: "blank test", phonetic: "/blæŋk test/", zh: "空白试验", etymology: "组合词：blank（空白的）+ test（试验）；不加试样的对照试验", derivatives: ["blank value 空白值", "background 背景值"], synonyms: [], antonyms: [] },
+                    { en: "parallel determination", phonetic: "/ˈpærəlel dɪˌtɜːmɪˈneɪʃn/", zh: "平行测定", etymology: "组合词：parallel（平行的）+ determination（测定）；同条件下多次重复测定", derivatives: ["parallel sample 平行样", "replicate 平行样"], synonyms: [], antonyms: [] },
+                    { en: "detection limit", phonetic: "/dɪˈtekʃn ˈlɪmɪt/", zh: "检出限", etymology: "组合词：detection（检测）+ limit（极限）；能检出的最低浓度", derivatives: ["limit of detection 检测限", "LOD 检出限", "quantitation limit 定量限"], synonyms: ["LOD 检测限"], antonyms: [] },
+                    { en: "buffer solution", phonetic: "/ˈbʌfə səˈluːʃn/", zh: "缓冲溶液", etymology: "组合词：buffer（缓冲）+ solution（溶液）；能抵抗pH变化的溶液", derivatives: ["buffer capacity 缓冲容量", "buffer pair 缓冲对"], synonyms: [], antonyms: [] },
+                    { en: "redox", phonetic: "/ˈriːdɒks/", zh: "氧化还原", etymology: "缩写：reduction + oxidation；电子转移的反应类型", derivatives: ["oxidation 氧化", "reduction 还原", "redox titration 氧化还原滴定"], synonyms: ["oxidation-reduction 氧化还原"], antonyms: [] },
+                    { en: "complexometry", phonetic: "/ˌkɒmplekˈsɒmɪtri/", zh: "络合滴定法", etymology: "词根拆解：complex（络合物）+ metry（测量法）；利用络合反应的滴定方法", derivatives: ["complex 络合物", "EDTA 乙二胺四乙酸", "chelate 螯合物"], synonyms: ["chelometry 螯合滴定"], antonyms: [] },
+                    { en: "gravimetric analysis", phonetic: "/ˌɡrævɪˈmetrɪk əˈnæləsɪs/", zh: "重量分析", etymology: "词根拆解：gravi-（重量）+ metric（测量的）+ analysis；通过称重定量的分析方法", derivatives: ["gravimetry 重量分析法", "weighing 称量"], synonyms: ["gravimetry 重量法"], antonyms: ["volumetric analysis 容量分析"] },
+                    { en: "volumetric analysis", phonetic: "/ˌvɒljʊˈmetrɪk əˈnæləsɪs/", zh: "容量分析", etymology: "词根拆解：volum（体积）+ etric（测量的）+ analysis；通过体积定量的分析方法", derivatives: ["volumetry 容量分析法", "titration 滴定"], synonyms: ["titrimetric analysis 滴定分析"], antonyms: ["gravimetric analysis 重量分析"] },
+                    { en: "pH value", phonetic: "/ˌpiːˈeɪtʃ ˈvæljuː/", zh: "pH值", etymology: "缩写：potential of hydrogen；氢离子浓度的负对数", derivatives: ["acidic 酸性的", "alkaline 碱性的", "neutral 中性的"], synonyms: [], antonyms: [] },
+                    { en: "conductivity", phonetic: "/ˌkɒndʌkˈtɪvəti/", zh: "电导率", etymology: "词根拆解：con-（共同）+ duct（引导）+ ivity；溶液传导电流的能力", derivatives: ["conductance 电导", "conductor 导体", "electrolyte 电解质"], synonyms: ["specific conductance 比电导"], antonyms: ["resistivity 电阻率"] },
+                    { en: "refractive index", phonetic: "/rɪˈfræktɪv ˈɪndeks/", zh: "折射率", etymology: "组合词：refractive（折射的）+ index（指数）；光在介质中偏折的程度", derivatives: ["refraction 折射", "refractometer 折光仪"], synonyms: ["index of refraction 折光率"], antonyms: [] },
+                    { en: "gas chromatography", phonetic: "/ɡæs ˌkrəʊməˈtɒɡrəfi/", zh: "气相色谱法", etymology: "组合词：gas（气体）+ chromatography（色谱法）；以气体为流动相的色谱", derivatives: ["GC 气相色谱", "gas chromatograph 气相色谱仪"], synonyms: ["GC 气相色谱"], antonyms: ["liquid chromatography 液相色谱"] },
+                    { en: "liquid chromatography", phonetic: "/ˈlɪkwɪd ˌkrəʊməˈtɒɡrəfi/", zh: "液相色谱法", etymology: "组合词：liquid（液体）+ chromatography（色谱法）；以液体为流动相的色谱", derivatives: ["HPLC 高效液相色谱", "LC 液相色谱"], synonyms: ["LC 液相色谱"], antonyms: ["gas chromatography 气相色谱"] },
+                    { en: "standard deviation", phonetic: "/ˈstændəd ˌdiːviˈeɪʃn/", zh: "标准偏差", etymology: "组合词：standard（标准的）+ deviation（偏差）；衡量数据离散程度的统计量", derivatives: ["SD 标准差", "RSD 相对标准偏差", "variance 方差"], synonyms: ["SD 标准差"], antonyms: [] },
+                    { en: "relative error", phonetic: "/ˈrelətɪv ˈerə/", zh: "相对误差", etymology: "组合词：relative（相对的）+ error（误差）；误差占真实值的比例", derivatives: ["absolute error 绝对误差", "error range 误差范围"], synonyms: [], antonyms: ["absolute error 绝对误差"] },
+                    { en: "sampling", phonetic: "/ˈsɑːmplɪŋ/", zh: "取样", etymology: "词根拆解：sample（样品）+ -ing；从总体中抽取代表性样品的过程", derivatives: ["sample 样品", "representative 代表性的"], synonyms: ["sampling 采样"], antonyms: [] }
+                ]
+            },
+            {
+                name: "物理化学",
+                words: [
+                    { en: "thermodynamics", phonetic: "/ˌθɜːməʊdaɪˈnæmɪks/", zh: "热力学", etymology: "词根拆解：thermo-（热）+ dynamics（动力学）；研究热与功转换的学科", derivatives: ["thermodynamic 热力学的", "thermodynamic system 热力学系统"], synonyms: [], antonyms: [] },
+                    { en: "enthalpy", phonetic: "/ˈenθælpi/", zh: "焓", etymology: "词根拆解：en-（进入）+ thalpein（加热）；系统的热含量状态函数", derivatives: ["enthalpy change 焓变", "standard enthalpy 标准焓"], synonyms: ["heat content 热函"], antonyms: [] },
+                    { en: "entropy", phonetic: "/ˈentrəpi/", zh: "熵", etymology: "词根拆解：en-（进入）+ trope（转变）；衡量系统混乱度的状态函数", derivatives: ["entropy change 熵变", "standard entropy 标准熵"], synonyms: ["disorder 混乱度"], antonyms: [] },
+                    { en: "Gibbs free energy", phonetic: "/ɡɪbz friː ˈenədʒi/", zh: "吉布斯自由能", etymology: "人名命名：Josiah Willard Gibbs；恒温恒压下判断自发性的函数", derivatives: ["Gibbs function 吉布斯函数", "free energy change 自由能变"], synonyms: ["free enthalpy 自由焓"], antonyms: [] },
+                    { en: "activation energy", phonetic: "/ˌæktɪˈveɪʃn ˈenədʒi/", zh: "活化能", etymology: "组合词：activation（活化）+ energy（能量）；反应发生所需的最低能量", derivatives: ["activate 活化", "activated complex 活化络合物"], synonyms: ["energy barrier 能垒"], antonyms: [] },
+                    { en: "reaction rate", phonetic: "/riˈækʃn reɪt/", zh: "反应速率", etymology: "组合词：reaction（反应）+ rate（速率）；反应进行的快慢程度", derivatives: ["rate equation 速率方程", "reaction velocity 反应速度"], synonyms: ["reaction velocity 反应速度"], antonyms: [] },
+                    { en: "order of reaction", phonetic: "/ˈɔːdə ɒv riˈækʃn/", zh: "反应级数", etymology: "组合词：order（级数）+ reaction（反应）；速率方程中浓度项的指数和", derivatives: ["first-order 一级的", "second-order 二级的", "zero-order 零级的"], synonyms: ["reaction order 反应级数"], antonyms: [] },
+                    { en: "half-life", phonetic: "/hɑːf laɪf/", zh: "半衰期", etymology: "组合词：half（一半）+ life（寿命）；反应物消耗一半所需的时间", derivatives: ["t1/2 半衰期", "decay 衰变"], synonyms: ["half-time 半寿期"], antonyms: [] },
+                    { en: "electrochemistry", phonetic: "/ɪˌlektrəʊˈkemɪstri/", zh: "电化学", etymology: "词根拆解：electro-（电）+ chemistry（化学）；研究电与化学关系的分支", derivatives: ["electrochemical 电化学的", "electrode 电极", "electrolyte 电解质"], synonyms: [], antonyms: [] },
+                    { en: "electrode potential", phonetic: "/ɪˈlektrəʊd pəˈtenʃl/", zh: "电极电势", etymology: "组合词：electrode（电极）+ potential（电势）；电极与溶液间的电势差", derivatives: ["standard electrode potential 标准电极电势", "E0 标准电势"], synonyms: ["electrode potential 电极电位"], antonyms: [] },
+                    { en: "electrolyte", phonetic: "/ɪˈlektrəlaɪt/", zh: "电解质", etymology: "词根拆解：electro-（电）+ lyte（溶解物）；溶于水能导电的物质", derivatives: ["electrolytic 电解的", "strong electrolyte 强电解质"], synonyms: [], antonyms: ["nonelectrolyte 非电解质"] },
+                    { en: "surface tension", phonetic: "/ˈsɜːfɪs ˈtenʃn/", zh: "表面张力", etymology: "组合词：surface（表面）+ tension（张力）；液体表面收缩的力", derivatives: ["surface energy 表面能", "interfacial tension 界面张力"], synonyms: [], antonyms: [] },
+                    { en: "colloid", phonetic: "/ˈkɒlɔɪd/", zh: "胶体", etymology: "词根拆解：coll（胶）+ oid（像…的）；分散相粒径1-100nm的分散体系", derivatives: ["colloidal 胶体的", "colloid chemistry 胶体化学", "sol 溶胶"], synonyms: ["colloidal system 胶体体系"], antonyms: ["true solution 真溶液"] },
+                    { en: "adsorption", phonetic: "/ədˈsɔːpʃn/", zh: "吸附", etymology: "词根拆解：ad-（朝向）+ sorption（吸收）；物质在表面富集的现象", derivatives: ["adsorb 吸附", "adsorbent 吸附剂", "adsorbate 吸附质"], synonyms: ["surface adsorption 表面吸附"], antonyms: ["desorption 脱附"] },
+                    { en: "phase diagram", phonetic: "/feɪz ˈdaɪəɡræm/", zh: "相图", etymology: "组合词：phase（相）+ diagram（图）；表示相平衡与温度压力关系的图", derivatives: ["phase equilibrium 相平衡", "phase rule 相律"], synonyms: ["equilibrium diagram 平衡图"], antonyms: [] },
+                    { en: "critical point", phonetic: "/ˈkrɪtɪkl pɔɪnt/", zh: "临界点", etymology: "组合词：critical（临界的）+ point（点）；气液两相消失的状态点", derivatives: ["critical temperature 临界温度", "critical pressure 临界压力"], synonyms: [], antonyms: [] },
+                    { en: "ideal gas", phonetic: "/aɪˈdiːəl ɡæs/", zh: "理想气体", etymology: "组合词：ideal（理想的）+ gas（气体）；分子无体积、无相互作用的气体模型", derivatives: ["ideal gas law 理想气体状态方程", "perfect gas 理想气体"], synonyms: ["perfect gas 完美气体"], antonyms: ["real gas 实际气体"] },
+                    { en: "chemical potential", phonetic: "/ˈkemɪkl pəˈtenʃl/", zh: "化学势", etymology: "组合词：chemical（化学的）+ potential（势）；物质传递的推动力", derivatives: ["partial molar quantity 偏摩尔量", "molar Gibbs energy 摩尔吉布斯能"], synonyms: ["partial molar Gibbs energy 偏摩尔吉布斯能"], antonyms: [] },
+                    { en: "kinetics", phonetic: "/kɪˈnetɪks/", zh: "动力学", etymology: "词根拆解：kine（运动）+ -tics（学科）；研究反应速率与机理的学科", derivatives: ["chemical kinetics 化学动力学", "reaction mechanism 反应机理"], synonyms: ["reaction kinetics 反应动力学"], antonyms: ["thermodynamics 热力学"] },
+                    { en: "quantum chemistry", phonetic: "/ˈkwɒntəm ˈkemɪstri/", zh: "量子化学", etymology: "组合词：quantum（量子）+ chemistry（化学）；用量子力学研究化学的学科", derivatives: ["quantum mechanics 量子力学", "molecular orbital 分子轨道"], synonyms: [], antonyms: [] },
+                    { en: "first law of thermodynamics", phonetic: "/fɜːst lɔː ɒv ˌθɜːməʊdaɪˈnæmɪks/", zh: "热力学第一定律", etymology: "组合词：first（第一）+ law（定律）+ thermodynamics；能量守恒定律", derivatives: ["law of conservation of energy 能量守恒定律"], synonyms: ["energy conservation law 能量守恒定律"], antonyms: [] },
+                    { en: "second law of thermodynamics", phonetic: "/ˈsekənd lɔː ɒv ˌθɜːməʊdaɪˈnæmɪks/", zh: "热力学第二定律", etymology: "组合词：second（第二）+ law（定律）+ thermodynamics；熵增原理", derivatives: ["entropy increase principle 熵增原理"], synonyms: ["law of entropy increase 熵增定律"], antonyms: [] },
+                    { en: "spontaneous process", phonetic: "/spɒnˈteɪniəs ˈprəʊses/", zh: "自发过程", etymology: "组合词：spontaneous（自发的）+ process（过程）；无需外力自动进行的过程", derivatives: ["spontaneity 自发性", "nonspontaneous 非自发的"], synonyms: ["natural process 自然过程"], antonyms: ["nonspontaneous process 非自发过程"] },
+                    { en: "rate constant", phonetic: "/reɪt ˈkɒnstənt/", zh: "速率常数", etymology: "组合词：rate（速率）+ constant（常数）；速率方程中的比例常数", derivatives: ["k 速率常数", "specific rate constant 比速率常数"], synonyms: ["reaction rate constant 反应速率常数"], antonyms: [] },
+                    { en: "Arrhenius equation", phonetic: "/ɑːˈriːniəs ɪˈkweɪʒn/", zh: "阿伦尼乌斯方程", etymology: "人名命名：Svante Arrhenius；描述速率常数与温度关系的方程", derivatives: ["Arrhenius plot 阿伦尼乌斯图", "frequency factor 指前因子"], synonyms: [], antonyms: [] },
+                    { en: "cathode", phonetic: "/ˈkæθəʊd/", zh: "阴极", etymology: "词根拆解：cata-（向下）+ hodos（路径）；发生还原反应的电极", derivatives: ["cathodic 阴极的", "cathode reaction 阴极反应"], synonyms: ["negative electrode 负极"], antonyms: ["anode 阳极"] },
+                    { en: "anode", phonetic: "/ˈænəʊd/", zh: "阳极", etymology: "词根拆解：ana-（向上）+ hodos（路径）；发生氧化反应的电极", derivatives: ["anodic 阳极的", "anode reaction 阳极反应"], synonyms: ["positive electrode 正极"], antonyms: ["cathode 阴极"] },
+                    { en: "electrolysis", phonetic: "/ˌɪlekˈtrɒləsɪs/", zh: "电解", etymology: "词根拆解：electro-（电）+ lysis（分解）；通电引发化学反应的过程", derivatives: ["electrolyze 电解", "electrolytic cell 电解池"], synonyms: [], antonyms: ["galvanic cell 原电池"] },
+                    { en: "osmotic pressure", phonetic: "/ɒzˈmɒtɪk ˈpreʃə/", zh: "渗透压", etymology: "词根拆解：osmo-（渗透）+ tic + pressure；阻止渗透所需的额外压力", derivatives: ["osmosis 渗透作用", "semipermeable membrane 半透膜"], synonyms: [], antonyms: [] },
+                    { en: "van der Waals force", phonetic: "/væn də ˈwɔːlz fɔːs/", zh: "范德华力", etymology: "人名命名：Johannes van der Waals；分子间弱相互作用力", derivatives: ["van der Waals equation 范德华方程", "intermolecular force 分子间力"], synonyms: ["molecular force 分子间力"], antonyms: ["chemical bond 化学键"] }
+                ]
+            }
+        ];
+        const literatureChapters = [
+            // 第一章：氮化碳电化学发光体系 (Anal. Chem. 2026)
+            {
+                chapterTitle: "氮化碳电化学发光体系",
+                source: "Analytical Chemistry, 2026",
+                terms: [
+                {
+                    word: "electrochemiluminescence (ECL)",
+                    translation: "电化学发光",
+                    example: "Electrochemiluminescence (ECL), a phenomenon that combines electrochemistry and chemiluminescence, has garnered significant attention for its advantages, including high sensitivity, low background signal, and strong spatiotemporal controllability.",
+                    exampleTranslation: "电化学发光（ECL）是一种结合了电化学与化学发光的现象，因其具有灵敏度高、背景信号低、时空可控性强等优点而受到广泛关注。"
+                },
+                {
+                    word: "peroxydisulfate (PDS)",
+                    translation: "过二硫酸盐",
+                    example: "Peroxydisulfate (PDS) is widely used as a coreactant in nanomaterial-based electrochemiluminescence (ECL) systems because its activation produces highly oxidative sulfate radical intermediates.",
+                    exampleTranslation: "过二硫酸盐（PDS）被广泛用作纳米材料基电化学发光体系的共反应试剂，因其活化后可产生强氧化性的硫酸根自由基中间体。"
+                },
+                {
+                    word: "carbon nitride (CN)",
+                    translation: "氮化碳",
+                    example: "Owing to its wide availability, high tunability, and nontoxicity, the cathodic ECL emission of carbon nitride (CN) stands out as a promising analytical signal.",
+                    exampleTranslation: "氮化碳（CN）原料易得、可调性强且无毒，其阴极电化学发光发射是极具潜力的分析信号。"
+                },
+                {
+                    word: "reactive hydrogen species (H*)",
+                    translation: "活性氢物种",
+                    example: "Pd_NP supply reactive hydrogen species (H*) through electrocatalytic water reduction, while neighboring Pd_SA sites simultaneously adsorb and activate PDS.",
+                    exampleTranslation: "钯纳米颗粒通过电催化水还原提供活性氢物种，而相邻的钯单原子位点同时吸附并活化过二硫酸盐。"
+                },
+                {
+                    word: "single atom (SA)",
+                    translation: "单原子",
+                    example: "In this study, we exploit the dual functionality of carbon nitride-supported palladium single atoms (Pd_SA) and nanoparticles (Pd_NP) for hydrogen-mediated PDS activation.",
+                    exampleTranslation: "本研究利用氮化碳负载的钯单原子与钯纳米颗粒的双重功能，实现氢介导的过二硫酸盐活化。"
+                },
+                {
+                    word: "coreactant",
+                    translation: "共反应试剂",
+                    example: "Co-reactants facilitate energy transfer pathways through the generation of high-energy intermediates (e.g., sulfate radicals).",
+                    exampleTranslation: "共反应试剂通过产生高能中间体（如硫酸根自由基）来促进能量传递路径。"
+                },
+                {
+                    word: "density functional theory (DFT)",
+                    translation: "密度泛函理论",
+                    example: "Through density functional theory (DFT) calculations, we found that the adsorption energy of Pd_SA for PDS is more negative than that of Pd_NP.",
+                    exampleTranslation: "通过密度泛函理论计算，我们发现钯单原子对过二硫酸盐的吸附能比钯纳米颗粒的吸附能更负。"
+                },
+                {
+                    word: "electron paramagnetic resonance (EPR)",
+                    translation: "电子顺磁共振（波谱法）",
+                    example: "Electron paramagnetic resonance (EPR) spectroscopy shows that both CN-Pd_SA+NP and CN exhibit nine characteristic peaks corresponding to H*.",
+                    exampleTranslation: "电子顺磁共振波谱表明，CN-Pd_SA+NP和纯CN均表现出9个对应活性氢的特征峰。"
+                },
+                {
+                    word: "glutathione S-transferase (GST)",
+                    translation: "谷胱甘肽S-转移酶",
+                    example: "Furthermore, the constructed ECL sensing platform exhibits remarkable sensitivity for glutathione S-transferase detection.",
+                    exampleTranslation: "此外，所构建的电化学发光传感平台对谷胱甘肽S-转移酶的检测表现出优异的灵敏度。"
+                }
+                ]
+            },
+
+            // 第二章：生物质转化耦合电解水制氢 (Angew. Chem. Int. Ed. 2023)
+            {
+                chapterTitle: "生物质转化耦合电解水制氢",
+                source: "Angewandte Chemie International Edition, 2023",
+                terms: [
+                {
+                    word: "water electrolysis",
+                    translation: "水电解",
+                    example: "Water electrolysis is advocated as one of the promising methods for large-scale industrial hydrogen production due to the connectivity to wind power and photovoltaics.",
+                    exampleTranslation: "水电解可与风电、光伏等可再生能源耦合，被认为是大规模工业制氢最具前景的方法之一。"
+                },
+                {
+                    word: "polyoxometalates (POMs)",
+                    translation: "多金属氧酸盐",
+                    example: "Carbohydrates such as glucose are oxidized to formic acid using polyoxometalates (POMs) as the redox anolyte, while H₂ is evolved continuously at the cathode.",
+                    exampleTranslation: "以多金属氧酸盐作为氧化还原阳极电解液，葡萄糖等碳水化合物被氧化为甲酸，同时阴极持续析出氢气。"
+                },
+                {
+                    word: "formic acid (FA)",
+                    translation: "甲酸",
+                    example: "Formic acid (FA) is a versatile molecule widely applied in textile, pharmaceutical, leather, agriculture and chemical synthesis fields.",
+                    exampleTranslation: "甲酸是一种用途广泛的分子，广泛应用于纺织、医药、皮革、农业和化学合成等领域。"
+                },
+                {
+                    word: "oxygen evolution reaction (OER)",
+                    translation: "析氧反应",
+                    example: "Unfortunately, the kinetics of the oxygen evolution half-reaction (OER) of water electrolysis in acidic electrolytes are extremely sluggish.",
+                    exampleTranslation: "遗憾的是，酸性电解质中水电解的析氧半反应动力学过程极其缓慢。"
+                },
+                {
+                    word: "hydrogen evolution reaction (HER)",
+                    translation: "析氢反应",
+                    example: "The system requires only a very low potential of 1.22 V to drive hydrogen evolution at a working current density of 50 mA cm⁻².",
+                    exampleTranslation: "该体系仅需1.22 V的极低电位，即可驱动50 mA cm⁻²工作电流密度下的析氢反应。"
+                },
+                {
+                    word: "proton exchange membrane (PEM)",
+                    translation: "质子交换膜",
+                    example: "The emerging proton exchange membrane (PEM) electrolyzer exhibits obvious superiorities in operating flexibility and high working current density.",
+                    exampleTranslation: "新兴的质子交换膜电解槽在运行灵活性、工作电流密度方面表现出明显优势。"
+                },
+                {
+                    word: "Faraday efficiency",
+                    translation: "法拉第效率",
+                    example: "The Faraday efficiency of hydrogen production in the cathode was close to 100%, confirming the high electron utilization efficiency of this system.",
+                    exampleTranslation: "阴极产氢的法拉第效率接近100%，证实了该体系较高的电子利用效率。"
+                },
+                {
+                    word: "current density",
+                    translation: "电流密度",
+                    example: "When the current density reaches 50 mA cm⁻², the cell voltage also only needs 1.22 V.",
+                    exampleTranslation: "当电流密度达到50 mA cm⁻²时，电池电压也仅需1.22 V。"
+                },
+                {
+                    word: "heteropolyblue (HPB)",
+                    translation: "杂多蓝",
+                    example: "The reduced POMs (heteropolyblue, HPB) need to be regenerated by dissolved oxygen oxidation under traditional reaction conditions.",
+                    exampleTranslation: "传统反应条件下，还原态多金属氧酸盐（杂多蓝）需要通过溶解氧氧化实现再生。"
+                }
+                ]
+            },
+
+            // 第三章：MOF吸附分离乙炔/二氧化碳 (Angew. Chem. Int. Ed. 2025)
+            {
+                chapterTitle: "MOF吸附分离乙炔/二氧化碳",
+                source: "Angewandte Chemie International Edition, 2025",
+                terms: [
+                {
+                    word: "metal-organic frameworks (MOFs)",
+                    translation: "金属有机框架材料",
+                    example: "Metal-organic frameworks (MOFs) exhibit intrinsic modularity, enabling precise tailoring of pore size, channel shape, and surface chemistry.",
+                    exampleTranslation: "金属有机框架具有本征模块化特性，可精准调控孔径、孔道形状和表面化学性质。"
+                },
+                {
+                    word: "adsorptive separation",
+                    translation: "吸附分离",
+                    example: "Adsorptive separation employing advanced adsorbents is particularly appealing due to its significantly reduced energy footprint.",
+                    exampleTranslation: "采用新型吸附剂的吸附分离技术因能大幅降低能耗而备受青睐。"
+                },
+                {
+                    word: "isosteric adsorption enthalpy (Q_st)",
+                    translation: "等量吸附焓",
+                    example: "The isosteric adsorption enthalpy (Q_st) was calculated by the Clausius-Clapeyron equation based on adsorption isotherms at three temperatures.",
+                    exampleTranslation: "基于三个温度下的吸附等温线，通过克劳修斯-克拉佩龙方程计算了等量吸附焓。"
+                },
+                {
+                    word: "ideal adsorbed solution theory (IAST)",
+                    translation: "理想吸附溶液理论",
+                    example: "The IAST selectivity for C₂H₂/CO₂ mixtures was calculated using the dual-site Langmuir–Freundlich model.",
+                    exampleTranslation: "采用双位点Langmuir-Freundlich模型，计算了C₂H₂/CO₂混合体系的理想吸附溶液理论选择性。"
+                },
+                {
+                    word: "pressure swing adsorption (PSA)",
+                    translation: "变压吸附",
+                    example: "Two-bed pressure swing adsorption simulations demonstrate a high-purity C₂H₂ (>99%) yield of 14.64 mol with a recovery of 88.2% per cycle.",
+                    exampleTranslation: "双床变压吸附模拟表明，每个周期可获得14.64 mol高纯度（>99%）乙炔，回收率达88.2%。"
+                },
+                {
+                    word: "breakthrough experiment",
+                    translation: "穿透实验",
+                    example: "Dynamic breakthrough experiments confirm its practical separation performance with excellent cyclability under high flow rates.",
+                    exampleTranslation: "动态穿透实验证实了该材料实际的分离性能，在高流速下仍具有优异的循环稳定性。"
+                },
+                {
+                    word: "packing density",
+                    translation: "堆积密度",
+                    example: "It achieves record-high C₂H₂ packing densities of 347 g L⁻¹ at 0.01 bar and 747 g L⁻¹ at 0.5 bar.",
+                    exampleTranslation: "该材料在0.01 bar和0.5 bar下的乙炔堆积密度分别达到347 g L⁻¹和747 g L⁻¹，创下了纪录。"
+                },
+                {
+                    word: "secondary building units (SBUs)",
+                    translation: "次级结构单元",
+                    example: "Linear dicarboxylic aliphatic acids typically coordinate with transition metals to form homogeneous paddle-wheel secondary building units.",
+                    exampleTranslation: "线性脂肪族二元羧酸通常与过渡金属配位，形成均一的桨轮状次级结构单元。"
+                }
+                ]
+            },
+
+            // 第四章：硫酯的光催化合成 (J. Am. Chem. Soc. 2023)
+            {
+                chapterTitle: "硫酯的光催化合成",
+                source: "Journal of the American Chemical Society, 2023",
+                terms: [
+                {
+                    word: "thioester",
+                    translation: "硫酯",
+                    example: "Thioesters are of vital importance not only in organic synthesis but also in materials, foods, cosmetics, antibiotics, and biology.",
+                    exampleTranslation: "硫酯不仅在有机合成中至关重要，在材料、食品、化妆品、抗生素和生物学领域也具有重要价值。"
+                },
+                {
+                    word: "elemental sulfur",
+                    translation: "元素硫",
+                    example: "Elemental sulfur exists in ambient conditions primarily as an eight-membered ring (S₈) with nontoxic and odorless nature.",
+                    exampleTranslation: "元素硫在常温下主要以八元环（S₈）形式存在，无毒无异味。"
+                },
+                {
+                    word: "hydrogen atom transfer (HAT)",
+                    translation: "氢原子转移",
+                    example: "A carbonyl thiyl radical-based thioester synthesis is realized through three-component coupling by direct photocatalyzed hydrogen atom transfer.",
+                    exampleTranslation: "通过直接光催化氢原子转移，实现了基于羰基硫自由基的三组分偶联硫酯合成。"
+                },
+                {
+                    word: "thiol−ene click chemistry",
+                    translation: "硫醇-烯点击化学",
+                    example: "Thiol−ene click chemistry is among the most prominent and efficient pathways to construct carbon−sulfur bonds.",
+                    exampleTranslation: "硫醇-烯点击化学是构建碳硫键最经典、高效的途径之一。"
+                },
+                {
+                    word: "acyl radical",
+                    translation: "酰基自由基",
+                    example: "An acyl radical generated from hydrogen abstraction from aldehydes could add to S₈ to deliver an electrophilic carbonyl thiyl radical.",
+                    exampleTranslation: "从醛上攫氢产生的酰基自由基可以与S₈加成，生成亲电性的羰基硫自由基。"
+                },
+                {
+                    word: "three-component coupling",
+                    translation: "三组分偶联",
+                    example: "This method exhibits a remarkably broad substrate scope ranging from simple commodity chemicals to complex pharmaceutical molecules.",
+                    exampleTranslation: "该方法底物适用范围极广，从简单的大宗化学品到复杂的药物分子均可适用。"
+                },
+                {
+                    word: "late-stage functionalization",
+                    translation: "后期官能团化",
+                    example: "This protocol was applied to direct late-stage modification of a variety of complex pharmaceutical drugs and natural products.",
+                    exampleTranslation: "该方案可用于多种复杂药物分子和天然产物的直接后期修饰。"
+                },
+                {
+                    word: "radical clock experiment",
+                    translation: "自由基钟实验",
+                    example: "A radical clock experiment confirmed the radical mechanism by yielding ring-opened products via consecutive difunctionalization.",
+                    exampleTranslation: "自由基钟实验通过连续双官能团化得到开环产物，证实了自由基反应机理。"
+                }
+                ]
+            },
+
+            // 第五章：钙钛矿Z型异质结光催化CO₂还原 (J. Am. Chem. Soc. 2024)
+            {
+                chapterTitle: "钙钛矿Z型异质结光催化CO₂还原",
+                source: "Journal of the American Chemical Society, 2024",
+                terms: [
+                {
+                    word: "perovskite",
+                    translation: "钙钛矿",
+                    example: "Metal halide perovskite-based heterostructures have attracted much interest in optoelectronic applications owing to tunable bandgaps and long charge diffusion length.",
+                    exampleTranslation: "金属卤化物钙钛矿基异质结因带隙可调、电荷扩散距离长等特性，在光电子领域引起广泛关注。"
+                },
+                {
+                    word: "heterostructure",
+                    translation: "异质结",
+                    example: "Semiconductor-based heterostructures show optimal optical properties, desirable quantum yields, and controllable electronic bandgaps.",
+                    exampleTranslation: "半导体基异质结具有优异的光学性能、理想的量子产率和可调的电子带隙。"
+                },
+                {
+                    word: "Z-scheme heterostructure",
+                    translation: "Z型异质结",
+                    example: "Z-scheme heterostructure can preserve high redox potentials and improve charge separation for highly efficient photocatalysis.",
+                    exampleTranslation: "Z型异质结能够保留高氧化还原电势，同时促进电荷分离，实现高效光催化。"
+                },
+                {
+                    word: "type-II heterostructure",
+                    translation: "II型异质结",
+                    example: "Type-II heterostructure is preferable in photocatalysis due to its effective charge transfer and separation.",
+                    exampleTranslation: "II型异质结因有效的电荷转移与分离性能，在光催化领域被广泛应用。"
+                },
+                {
+                    word: "photocatalytic CO₂ reduction",
+                    translation: "光催化二氧化碳还原",
+                    example: "The CsPbBr₃/Au/TiO₂ heterostructure exhibits 5.4-fold enhancement of electron consumption rate in photocatalytic CO₂ reduction.",
+                    exampleTranslation: "CsPbBr₃/Au/TiO₂异质结在光催化CO₂还原反应中的电子消耗速率提升了5.4倍。"
+                },
+                {
+                    word: "conduction band (CB)",
+                    translation: "导带",
+                    example: "The conduction band minimum and valence band maximum determine the redox ability of photogenerated carriers.",
+                    exampleTranslation: "导带底和价带顶的位置决定了光生载流子的氧化还原能力。"
+                },
+                {
+                    word: "valence band (VB)",
+                    translation: "价带",
+                    example: "The bandgap between the CB and VB of the CsPbBr₃/TiO₂ interface is calculated to be about 1.6 eV.",
+                    exampleTranslation: "计算得到CsPbBr₃/TiO₂界面处导带与价带之间的带隙约为1.6 eV。"
+                },
+                {
+                    word: "Ohmic contact",
+                    translation: "欧姆接触",
+                    example: "Low-resistance Ohmic contact enables rapid electron transfer, which is crucial for Z-scheme construction.",
+                    exampleTranslation: "低阻欧姆接触可实现电子快速转移，这是构建Z型异质结的关键。"
+                },
+                {
+                    word: "Schottky junction",
+                    translation: "肖特基结",
+                    example: "Due to the higher Fermi level of CsPbBr₃ than Au, the CsPbBr₃/Au interface generates a Schottky junction.",
+                    exampleTranslation: "由于CsPbBr₃的费米能级高于Au，二者界面会形成肖特基结。"
+                },
+                {
+                    word: "in situ diffuse reflectance infrared Fourier transform spectroscopy (DRIFTS)",
+                    translation: "原位漫反射红外傅里叶变换光谱",
+                    example: "In situ DRIFTS was used to visualize the intermediates during CO₂ adsorption and photoconversion.",
+                    exampleTranslation: "原位漫反射红外傅里叶变换光谱用于观测CO₂吸附和光转化过程中的中间体。"
+                }
+                ]
+            }
+            ]
+        let currentChapter = 0;
+        let currentIndex = 0;
+        let wrongWords = JSON.parse(localStorage.getItem('chemWrongWords')) || [];
+        let currentMode = 'quiz';
+        let spellErrorCount = 0;
+        let showSpellHint = false;
+
+        const dom = {
+            wordDisplay: document.getElementById('wordDisplay'),
+            phonetic: document.getElementById('phonetic'),
+            optionsContainer: document.querySelectorAll('.option-btn'),
+            nextBtn: document.getElementById('nextBtn'),
+            progressText: document.getElementById('progressText'),
+            progressBar: document.getElementById('progressBar'),
+            chapterInfo: document.getElementById('chapterInfo'),
+            quizMode: document.getElementById('quizMode'),
+            spellMode: document.getElementById('spellMode'),
+            spellInput: document.getElementById('spellInput'),
+            spellZhDisplay: document.getElementById('spellZhDisplay'),
+            spellEnHint: document.getElementById('spellEnHint'),
+            spellPhoneticHint: document.getElementById('spellPhoneticHint'),
+            toggleWordBtn: document.getElementById('toggleWordBtn'),
+            spellWordHint: document.getElementById('spellWordHint'),
+            errorCount: document.getElementById('errorCount'),
+            charFeedbackLayer: document.getElementById('charFeedbackLayer'),
+            explanation: document.getElementById('explanation'),
+            correctAnswer: document.getElementById('correctAnswer'),
+            etymologyText: document.getElementById('etymologyText'),
+            menuBtn: document.getElementById('menuBtn'),
+            chapterModal: document.getElementById('chapterModal'),
+            closeChapterModal: document.getElementById('closeChapterModal'),
+            chapterList: document.getElementById('chapterList'),
+            wrongBookBtn: document.getElementById('wrongBookBtn'),
+            wrongModal: document.getElementById('wrongModal'),
+            closeWrongModal: document.getElementById('closeWrongModal'),
+            wrongList: document.getElementById('wrongList'),
+            wrongCount: document.getElementById('wrongCount'),
+            practiceWrongBtn: document.getElementById('practiceWrongBtn'),
+            clearWrongBtn: document.getElementById('clearWrongBtn'),
+            completeModal: document.getElementById('completeModal'),
+            retryChapterBtn: document.getElementById('retryChapterBtn'),
+            nextChapterBtn: document.getElementById('nextChapterBtn'),
+            completeStats: document.getElementById('completeStats'),
+            modeTabs: document.querySelectorAll('.mode-tab')
+        };
+
+        // ===== 核心：自适应缩放拼写字母 =====
+        function adjustSpellSize() {
+            const wrapper = document.querySelector('.spell-wrapper');
+            const layer = dom.charFeedbackLayer;
+            const input = dom.spellInput;
+            if (!wrapper || !layer || currentMode !== 'spell') return;
+            const word = chapters[currentChapter].words[currentIndex];
+            if (!word) return;
+            const target = word.en;
+            const wrapperWidth = wrapper.clientWidth - 20; // 减去内边距
+            if (wrapperWidth <= 0) return;
+
+            const baseFontSize = 2; // rem
+            const baseCharWidth = 1.4; // rem
+            const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+            // 估算总宽度（近似）
+            const estimatedTotalWidth = target.length * baseCharWidth * rootSize;
+
+            let scale = 1;
+            if (estimatedTotalWidth > wrapperWidth && target.length > 0) {
+                scale = wrapperWidth / estimatedTotalWidth;
+                scale = Math.max(0.45, Math.min(1, scale)); // 最小缩小到 0.45
+            }
+
+            const newSize = baseFontSize * scale;
+            const newCharWidth = baseCharWidth * scale;
+            const newLetterSpacing = 0.15 * scale;
+
+            layer.style.fontSize = newSize + 'rem';
+            layer.style.letterSpacing = newLetterSpacing + 'em';
+            layer.querySelectorAll('span').forEach(el => {
+                el.style.width = newCharWidth + 'rem';
+            });
+            input.style.letterSpacing = newLetterSpacing + 'em';
+        }
+
+        function init() {
+            bindEvents();
+            renderChapterList();
+            updateWrongCount();
+            renderQuestion();
+            window.addEventListener('resize', () => {
+                if (currentMode === 'spell') adjustSpellSize();
+            });
+        }
+
+        function bindEvents() {
+            dom.optionsContainer.forEach(btn => btn.addEventListener('click', selectOption));
+            dom.nextBtn.addEventListener('click', nextQuestion);
+            dom.toggleWordBtn.addEventListener('click', () => {
+                showSpellHint = !showSpellHint;
+                dom.toggleWordBtn.textContent = showSpellHint ? '隐藏英文提示' : '显示英文提示';
+                const word = chapters[currentChapter].words[currentIndex];
+                const input = dom.spellInput.value;
+                renderSpellFeedback(input, word.en, showSpellHint);
+            });
+            dom.spellInput.addEventListener('input', checkSpell);
+            dom.modeTabs.forEach(tab => tab.addEventListener('click', switchMode));
+            dom.menuBtn.addEventListener('click', () => dom.chapterModal.classList.remove('hidden'));
+            dom.closeChapterModal.addEventListener('click', () => dom.chapterModal.classList.add('hidden'));
+            dom.wrongBookBtn.addEventListener('click', openWrongBook);
+            dom.closeWrongModal.addEventListener('click', () => dom.wrongModal.classList.add('hidden'));
+            dom.clearWrongBtn.addEventListener('click', clearWrongBook);
+            dom.retryChapterBtn.addEventListener('click', () => { dom.completeModal.classList.add('hidden'); resetChapter(); });
+            dom.nextChapterBtn.addEventListener('click', () => { dom.completeModal.classList.add('hidden'); nextChapter(); });
+            dom.spellInput.addEventListener('keydown', handleSpellEnter);
+        }
+
+        function convertLiteratureChapters(litChapters) {
+            return litChapters.map(litChapter => ({
+                name: litChapter.chapterTitle + ' (' + litChapter.source + ')', // 章节名
+                words: litChapter.terms.map(term => ({
+                    en: term.word,                // 英文术语
+                    zh: term.translation,         // 中文释义
+                    phonetic: '',                 // 文献无音标，留空
+                    etymology: '',                // 文献无词根，留空
+                    example: term.example,        // 新增字段：英文例句
+                    exampleTranslation: term.exampleTranslation // 新增字段：例句翻译
+                }))
+            }));
+        }
+
+        const additionalChapters = convertLiteratureChapters(literatureChapters);
+        chapters = chapters.concat(additionalChapters); 
+
+        function handleSpellEnter(e) {
+            if (e.key !== 'Enter') return;
+            const word = chapters[currentChapter].words[currentIndex];
+            if (dom.spellInput.value.trim().toLowerCase() === word.en.toLowerCase()) {
+                nextQuestion();
+            }
+        }
+
+        function switchMode(e) {
+            currentMode = e.target.dataset.mode;
+            dom.modeTabs.forEach(t => t.classList.remove('active'));
+            e.target.classList.add('active');
+            dom.quizMode.classList.toggle('hidden', currentMode !== 'quiz');
+            dom.spellMode.classList.toggle('hidden', currentMode !== 'spell');
+            renderQuestion();
+        }
+
+        function getRandomOptions(correct) {
+            const all = chapters[currentChapter].words.map(w => w.zh);
+            const options = [correct];
+            while (options.length < 4) {
+                const r = all[Math.floor(Math.random() * all.length)];
+                if (!options.includes(r)) options.push(r);
+            }
+            return options.sort(() => Math.random() - 0.5);
+        }
+
+        function renderQuestion() {
+            document.getElementById('exampleDisplay').classList.add('hidden');
+            const word = chapters[currentChapter].words[currentIndex];
+            dom.explanation.classList.remove('visible');
+            dom.nextBtn.disabled = true;
+            if (currentMode === 'quiz') {
+                dom.wordDisplay.textContent = word.en;
+                dom.phonetic.textContent = word.phonetic;
+                const opts = getRandomOptions(word.zh);
+                dom.optionsContainer.forEach((btn, i) => {
+                    btn.querySelector('span').textContent = ['A','B','C','D'][i] + '. ' + opts[i];
+                    btn.classList.remove('correct','wrong');
+                    btn.disabled = false;
+                });
+            } else {
+                dom.spellZhDisplay.textContent = word.zh;
+                dom.spellEnHint.textContent = word.en;
+                dom.spellPhoneticHint.textContent = word.phonetic;
+                dom.spellInput.value = '';
+                dom.spellInput.classList.remove('error','correct');
+                spellErrorCount = 0;
+                dom.errorCount.textContent = '错误次数：0';
+                renderSpellFeedback('', word.en, showSpellHint);
+                // 延迟执行自适应，确保DOM已渲染
+                requestAnimationFrame(() => adjustSpellSize());
+                setTimeout(() => dom.spellInput.focus(), 80);
+            }
+            updateProgress();
+        }
+
+        function selectOption(e) {
+            const btn = e.currentTarget;
+            const word = chapters[currentChapter].words[currentIndex];
+            const isCorrect = btn.querySelector('span').textContent.includes(word.zh);
+            btn.classList.add(isCorrect ? 'correct' : 'wrong');
+            dom.optionsContainer.forEach(b => b.disabled = true);
+            showExplanation(word);
+            if (!isCorrect && !wrongWords.some(w => w.en === word.en)) wrongWords.push(word);
+            saveWrongWords();
+            updateWrongCount();
+            dom.nextBtn.disabled = false;
+        }
+
+        function renderSpellFeedback(input, target, showHint) {
+            const layer = dom.charFeedbackLayer;
+            if (!layer) return;
+            let html = '';
+            const inputLen = input.length;
+            const targetLen = target.length;
+            const baseStyle = 'display:inline-block; width:1.4rem; text-align:center; flex-shrink:0;';
+
+            for (let i = 0; i < targetLen; i++) {
+                const correctChar = target[i];
+                const typedChar = input[i] || '';
+                if (i < inputLen) {
+                    if (typedChar.toLowerCase() === correctChar.toLowerCase()) {
+                        html += `<span class="char-correct" style="${baseStyle}">${correctChar}</span>`;
+                    } else {
+                        html += `<span class="char-error" style="${baseStyle}">${typedChar}</span>`;
+                    }
+                } else {
+                    if (showHint) {
+                        html += `<span class="char-hint" style="${baseStyle}">${correctChar}</span>`;
+                    } else {
+                        html += `<span class="char-pending" style="${baseStyle}">&nbsp;</span>`;
+                    }
+                }
+            }
+            layer.innerHTML = html;
+            // 渲染后重新调整大小
+            if (currentMode === 'spell') {
+                requestAnimationFrame(() => adjustSpellSize());
+            }
+        }
+
+        function checkSpell(e) {
+            const word = chapters[currentChapter].words[currentIndex];
+            const target = word.en;
+            const input = dom.spellInput.value;
+            renderSpellFeedback(input, target, showSpellHint);
+
+            let hasError = false;
+            for (let i = 0; i < input.length; i++) {
+                if (input[i].toLowerCase() !== target[i]?.toLowerCase()) {
+                    hasError = true;
+                    break;
+                }
+            }
+            dom.spellInput.classList.remove('error', 'correct');
+            if (hasError) {
+                dom.spellInput.classList.add('error');
+            } else if (input.toLowerCase() === target.toLowerCase()) {
+                dom.spellInput.classList.add('correct');
+                showExplanation(word);
+                dom.nextBtn.disabled = false;
+            }
+        }
+
+        function showExplanation(word) {
+            dom.correctAnswer.textContent = `${word.en} - ${word.zh} ${word.phonetic}`;
+            dom.etymologyText.textContent = word.etymology || '（无词根信息）';
+
+            // 处理例句显示
+            const exampleDisplay = document.getElementById('exampleDisplay');
+            if (word.example && word.exampleTranslation) {
+                exampleDisplay.innerHTML = `
+                    <div class="mt-2 pt-2 border-t border-gray-200">
+                        <span class="font-medium">📝 例句：</span>
+                        <span class="text-gray-700">${word.example}</span><br>
+                        <span class="text-gray-500 text-xs">${word.exampleTranslation}</span>
+                    </div>
+                `;
+                exampleDisplay.classList.remove('hidden');
+            } else {
+                exampleDisplay.classList.add('hidden');
+            }
+
+            dom.explanation.classList.add('visible');
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex >= chapters[currentChapter].words.length) {
+                showCompleteModal();
+                return;
+            }
+            renderQuestion();
+            setTimeout(() => dom.spellInput.focus(), 80);
+        }
+
+        function updateProgress() {
+            const total = chapters[currentChapter].words.length;
+            dom.progressText.textContent = `${currentIndex} / ${total}`;
+            dom.progressBar.style.width = `${(currentIndex/total)*100}%`;
+        }
+
+        function updateWrongCount() {
+            dom.wrongCount.textContent = wrongWords.length;
+        }
+
+        function saveWrongWords() {
+            localStorage.setItem('chemWrongWords', JSON.stringify(wrongWords));
+        }
+
+        function resetChapter() {
+            currentIndex = 0;
+            renderQuestion();
+        }
+
+        function nextChapter() {
+            currentChapter = (currentChapter + 1) % chapters.length;
+            currentIndex = 0;
+            dom.chapterInfo.textContent = `第 ${currentChapter+1} 章 · ${chapters[currentChapter].name}`;
+            renderQuestion();
+        }
+
+        function showCompleteModal() {
+            const total = chapters[currentChapter].words.length;
+            const correct = total - wrongWords.length;
+            dom.completeStats.textContent = `总题数：${total} | 正确：${correct} | 正确率：${((correct/total)*100).toFixed(0)}%`;
+            dom.completeModal.classList.remove('hidden');
+        }
+
+        function openWrongBook() {
+            dom.wrongList.innerHTML = wrongWords.length ? wrongWords.map(w => `<div class='p-3 border rounded text-sm'>${w.en} - ${w.zh}</div>`).join('') : '<div class="text-gray-500 text-center py-8 text-sm">暂无错题</div>';
+            dom.wrongModal.classList.remove('hidden');
+        }
+
+        function clearWrongBook() {
+            wrongWords = [];
+            saveWrongWords();
+            updateWrongCount();
+            openWrongBook();
+        }
+
+        function renderChapterList() {
+            dom.chapterList.innerHTML = chapters.map((c,i) => `<button class='w-full p-3 border rounded text-left text-sm sm:text-base' onclick='selectChapter(${i})'>第 ${i+1} 章 · ${c.name}</button>`).join('');
+        }
+
+        function selectChapter(index) {
+            currentChapter = index;
+            currentIndex = 0;
+            dom.chapterInfo.textContent = `第 ${index+1} 章 · ${chapters[index].name}`;
+            dom.chapterModal.classList.add('hidden');
+            renderQuestion();
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
