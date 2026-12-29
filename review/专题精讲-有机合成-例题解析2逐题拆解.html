@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>有机合成 · 《附 合成路线设计例题解析2》全图解逐题拆解</title>
+<style>
+  :root { --p:#7C3AED; --pd:#4C1D95; --pl:#F5F3FF; --b:#2563EB; --g:#059669; --a:#D97706; --r:#DC2626; --bg:#F8FAFC; --bd:#E2E8F0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Microsoft YaHei","Noto Sans SC",sans-serif; background:var(--bg); color:#1E293B; line-height:1.68; }
+  .wrap { max-width:1100px; margin:0 auto; padding:26px 22px 60px; }
+  .hero { background:linear-gradient(135deg,#4C1D95,#7C3AED,#2563EB); color:#fff; border-radius:18px; padding:32px 34px; margin-bottom:22px; box-shadow:0 12px 30px rgba(124,58,237,.2); }
+  .hero h1 { margin:6px 0; font-size:27px; }
+  .hero p { margin:0; opacity:.92; font-size:14.5px; }
+  .badge { display:inline-block; background:rgba(255,255,255,.2); padding:3px 12px; border-radius:999px; font-size:12px; }
+  .nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; position:sticky; top:0; background:rgba(248,250,252,.94); backdrop-filter:blur(6px); padding:10px 0; z-index:20; border-bottom:1px solid var(--bd); }
+  .nav a { text-decoration:none; font-size:12.5px; color:var(--pd); background:#fff; border:1px solid var(--bd); padding:5px 12px; border-radius:999px; }
+  .nav a:hover { background:var(--pl); border-color:var(--p); }
+  .card { background:#fff; border:1px solid var(--bd); border-radius:14px; padding:20px 24px; margin-bottom:20px; box-shadow:0 2px 10px rgba(15,23,42,.04); }
+  .phead { display:flex; align-items:center; gap:10px; border-bottom:2px solid var(--pl); padding-bottom:8px; margin-bottom:12px; }
+  .num { background:var(--p); color:#fff; font-weight:700; font-size:12px; padding:3px 10px; border-radius:6px; white-space:nowrap; }
+  .num.g { background:var(--g); } .num.a { background:var(--a); } .num.r { background:var(--r); } .num.b { background:var(--b); }
+  .phead h3 { margin:0; font-size:17px; color:#0F172A; }
+  .scheme-box { background:#FFFFFF; border:1px solid #CBD5E1; border-radius:12px; padding:12px; margin:10px 0 12px; text-align:center; }
+  .scheme-box img { max-width:100%; height:auto; display:block; margin:0 auto; border-radius:6px; }
+  .scheme-cap { font-size:12px; color:#64748B; margin-top:6px; }
+  .explain { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+  @media (max-width:760px) { .explain { grid-template-columns:1fr; } }
+  .box-why { background:#F5F3FF; border-left:4px solid var(--p); padding:10px 14px; border-radius:0 8px 8px 0; font-size:13.3px; }
+  .box-trap { background:#FFFBEB; border-left:4px solid var(--a); padding:10px 14px; border-radius:0 8px 8px 0; font-size:13.3px; }
+  .box-ok { background:#ECFDF5; border-left:4px solid var(--g); padding:10px 14px; border-radius:0 8px 8px 0; font-size:13.3px; }
+  .box-why b, .box-trap b, .box-ok b { color:#0F172A; }
+  @media print { body{background:#fff;} .nav{display:none;} .card{box-shadow:none; break-inside:avoid;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="badge">有机合成全图解精讲 · 原 PPT 高清化学结构式 + 留白题手绘机理图</span>
+    <h1>《附 合成路线设计例题解析2.pdf》全图解逐题精讲</h1>
+    <p>每一题都<strong>直接嵌入原课件高清键线式与逆合成切断图</strong>，并在下方用大白话讲透「怎么看懂结构 → 为什么从这里切 → 每步试剂干什么 → 避坑点」；第 18、19 页留白题已补画完整键线结构与机理箭头图！</p>
+  </div>
+
+  <div class="nav">
+    <a href="index.html">← 返回六科总览</a>
+    <a href="04-有机合成-复习大纲讲义.html">有机合成总大纲</a>
+    <a href="#core-card">六大王牌反应结构卡</a>
+    <a href="#p1">P1–P6</a>
+    <a href="#p8">P8–P12</a>
+    <a href="#p13">P13–P16</a>
+    <a href="#p17">P17–P20（重排+留白图解）</a>
+  </div>
+
+  <div class="card" id="core-card">
+    <div class="phead"><span class="num g">先看这张总图</span><h3>做题前先记住这 6 张键线式王牌模板（整份 PPT 90% 的题都在套它们！）</h3></div>
+    <div class="scheme-box">
+      <img src="figures/org_core_schemes.png" alt="六大王牌反应键线结构式速记卡">
+      <div class="scheme-cap">图 0：Diels-Alder、Robinson 环化、乙二醇缩酮保护、Stork 烯胺、Beckmann 反式迁移、Baeyer-Villiger 氧插入结构式速记卡</div>
+    </div>
+  </div>
+
+  <!-- P1 -->
+  <div class="card" id="p1">
+    <div class="phead"><span class="num">P1</span><h3>Dieckmann 关环 + 甲基化 + 脱羧 + Wittig 烯化</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-01.png" alt="P1 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切（从右往左看波浪线）：</b><br>① 最右边看到<b>环外双键 =CHPh</b> → 马上想到 <b>Wittig 反应</b>，一刀切回「环戊酮 + 叶立德 Ph₃P=CHPh」；<br>② 环戊酮右边 α-位有个甲基，直接上甲基易多取代，所以先借道<b>β-酮酸酯</b>（多留一个 CO₂Et 当活化基团），甲基化后再水解脱羧；<br>③ 五元环 β-酮酸酯正好把 C–C 键切开，还原回题干给的 1,6-二酯原料（Dieckmann 缩合）。</div>
+      <div class="box-trap"><b>关键试剂与避坑：</b><br>• 叶立德制备：PPh₃ + 苄氯 → 鏻盐 —(PhLi 强碱拔质子)→ Ph₃P=CHPh。<br>• 关环方向：EtONa 拔取<b>无乙基一侧</b>的 α-H（位阻更小），关环后再在夹在两个羰基中间的活泼 CH 上精准接一个 MeI！</div>
+    </div>
+  </div>
+
+  <!-- P2 -->
+  <div class="card">
+    <div class="phead"><span class="num">P2</span><h3>全从乙炔出发 → 4-(氯甲基)环己烯（双路线 Diels-Alder 汇合）</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-02.png" alt="P2 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切：</b><br>① 看到<b>六元环含 1 个双键</b> → 反射弧直接做 <b>[4+2] Diels-Alder 切断</b>（看图上两条波浪线！），左边切成 <b>1,3-丁二烯</b>，右边切成 <b>3-氯丙烯</b>；<br>② 1,3-丁二烯怎么从乙炔来？乙炔 <b>CuCl/NH₄Cl 二聚</b>得乙烯基乙炔，再 <b>Lindlar 催化剂</b>把三键停在双键！</div>
+      <div class="box-trap"><b>关键试剂与避坑：</b><br>• 丙烯 → 3-氯丙烯用 <b>Cl₂ 高温（约 500℃）</b>走自由基烯丙位氯化，不是室温加成！<br>• <code>H₂ / Pd-CaCO₃</code>（Lindlar）专一让三键只加 1 分子氢变成烯烃，不还原成烷烃。</div>
+    </div>
+  </div>
+
+  <!-- P3 -->
+  <div class="card">
+    <div class="phead"><span class="num">P3</span><h3>重氮甲烷扩环（5→6）+ Stork 烯胺单甲基化 + 格氏脱水</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-03.png" alt="P3 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切：</b><br>① 原料是<b>五元环戊酮</b>，产物是<b>六元环己烯</b> → 第一反应：必须<b>扩环</b>！酮 + <b>CH₂N₂</b> 一步插入一个 CH₂ 变环己酮；<br>② 产物双键连了两个相邻甲基：双键逆推回<b>叔醇脱水</b>，叔醇逆推回 <b>2-甲基环己酮 + MeMgBr</b>；<br>③ 环己酮如何精准只上 1 个 α-甲基？用<b>吡咯烷变烯胺</b>！</div>
+      <div class="box-trap"><b>关键避坑：</b><br>• 为什么不能用 NaOH + MeI 直接甲基化环己酮？会乱上 2 个甚至 3 个甲基！<b>Stork 烯胺法</b>只单取代。<br>• 最后酸催化脱水遵循<b>扎伊采夫规则</b>，主产最稳定的四取代环内双键。</div>
+    </div>
+  </div>
+
+  <!-- P4 -->
+  <div class="card">
+    <div class="phead"><span class="num">P4</span><h3>乙炔钠加成环戊酮 + 脱水得共轭烯炔</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-04.png" alt="P4 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切：</b><br>① 产物环戊烯上接了一条 <b>-C≡C-CH₃</b>：先将环内双键逆推回<b>环上叔醇脱水</b>；<br>② 叔醇在环戊烷与三键之间一刀切断 → <b>环戊酮 + 丙炔钠</b>；<br>③ 丙炔钠由乙炔经 <code>NaNH₂/MeI</code> 增长 1C 再 <code>NaNH₂</code> 拔端炔 H 得到。</div>
+      <div class="box-ok"><b>加分亮点：</b>叔醇在 <code>H⁺, Δ</code> 下非常容易发生 E1 脱水，生成的双键与三键形成<b>共轭烯炔体系</b>，极其稳定。</div>
+    </div>
+  </div>
+
+  <!-- P5 -->
+  <div class="card">
+    <div class="phead"><span class="num">P5</span><h3>≤3C 原料经「乙酰乙酸乙酯」合成 3-甲基-5-己烯-2-醇</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-05.png" alt="P5 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切：</b><br>① 目标仲醇先逆氧化回<b>甲基酮</b>（看左端 <code>CH₃-CO-CH(Me)-CH₂CH=CH₂</code>）；<br>② 看到“丙酮骨架 α-位挂了两个取代基（甲基 + 烯丙基）” → 标准<b>乙酰乙酸乙酯合成法</b>！两次 NaOEt + 卤代烃烷基化，再酸加热水解脱羧。</div>
+      <div class="box-trap"><b>关键细节：</b><br>• 两次烷基化顺序：<b>先上小基团（MeI），再上大基团（烯丙基溴）</b>。<br>• 最后酮 → 仲醇用 <b>NaBH₄</b>（温和，<b>绝不碰末端双键</b>！）。</div>
+    </div>
+  </div>
+
+  <!-- P6 -->
+  <div class="card">
+    <div class="phead"><span class="num">P6</span><h3>保护基典范：β-酮酸酯经「缩酮保护」合成 β-羟基酮</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-06.png" alt="P6 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切：</b><br>① 目标右端是 <code>-C(CH₃)₂OH</code>（带两个相同甲基的叔醇！）→ 一眼认出是<b>酯基 + 2 当量 MeMgBr</b> 的产物；<br>② 但左边还有个活性比酯更高的<b>酮羰基</b>！所以逆合成必须先给酮套上<b>乙二醇环状缩酮保护壳</b>；<br>③ 中间体 β-酮酸酯正好是两分子丙酸乙酯 Claisen 自缩合产物。</div>
+      <div class="box-trap"><b>必考灵魂拷问：</b><br>不保护酮直接加 MeMgBr 会怎样？MeMgBr 会优先进攻<b>更活泼的酮</b>，彻底报废！套上缩酮后，最后 <code>H⁺</code> 水解淬灭<b>顺便自动脱保护</b>恢复酮羰基。</div>
+    </div>
+  </div>
+
+  <!-- P7 (note) -->
+  <div class="card">
+    <div class="phead"><span class="num">P7 附页</span><h3>原 PPT 第 7 页插图（氢谱参考图，非合成路线题）</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-07.png" alt="P7 核磁参考图"></div>
+  </div>
+
+  <!-- P8 -->
+  <div class="card" id="p8">
+    <div class="phead"><span class="num b">P8</span><h3>桥环缩醛：Diels-Alder + OsO₄ 顺式双羟化 + 缩醛成环</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-08.png" alt="P8 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切：</b><br>① 最左边五元环有两个 O 夹着 CH-CH₃ → 这是典型的<b>环状缩醛</b>，一刀切回<b>顺式 1,2-邻二醇 + 乙醛</b>；<br>② 顺式邻二醇（两个粗黑楔形键！）→ 立刻回退为<b>双键 + OsO₄ 顺式双羟化</b>；<br>③ 降冰片烯桥环骨架 → 经典 <b>环戊二烯 + 丙烯腈 Diels-Alder</b>！</div>
+      <div class="box-ok"><b>立体化学满分点：</b><code>OsO₄ / H₂O₂</code> 从空间位阻小的外型面顺式加成，保证两个 -OH 在同一侧，才能顺利与 CH₃CHO 关成五元缩醛环！</div>
+    </div>
+  </div>
+
+  <!-- P9 -->
+  <div class="card">
+    <div class="phead"><span class="num b">P9</span><h3>含氮双环综合大题：双 Michael + Dieckmann + Robinson 环化</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-09.png" alt="P9 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切（拆成两段秒懂）：</b><br>① 右半边是一个 <b>六元环 α,β-不饱和酮（被还原成了烯醇）</b> → 立刻做 <b>Robinson 环化逆推</b>（拆出丁烯酮 MVK + 哌啶酮 β-酮酸酯）；<br>② 左半边 N-甲基哌啶酮 β-酮酸酯 → 做 <b>Dieckmann 逆推</b>拆开成二酯 <code>MeN(CH₂CH₂CO₂Et)₂</code> → 再逆推回 <b>甲胺 + 2 分子丙烯酸乙酯的双 Michael 加成</b>！</div>
+      <div class="box-trap"><b>路线串联口诀：</b>双 Michael 造链 → Dieckmann 关第一环 → MVK Michael 接侧链 → 碱热脱羧 + 分子内 Aldol 关第二环！</div>
+    </div>
+  </div>
+
+  <!-- P10 -->
+  <div class="card">
+    <div class="phead"><span class="num b">P10</span><h3>环戊烯酮「先 Michael 1,4-加成，后 Stork 烯胺 α-烷基化」</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-10.png" alt="P10 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切：</b><br>① 产物环戊酮上，<b>2-位（α位）</b>接正戊基、<b>3-位（β位）</b>接 <code>-CH₂CO₂Me</code>；<br>② α-位正戊基用<b>吡咯烷烯胺法</b>最后切掉；<br>③ 剩下的 β-位乙酸甲酯支链（1,5-二羰基关系！）→ 逆推回<b>环戊烯酮 + 丙二酸二乙酯的 Michael 1,4-加成</b>，再水解脱羧、甲酯化！</div>
+      <div class="box-ok"><b>为什么先上 β-位、后上 α-位？</b>环戊烯酮天然适合做 Michael 受体先装 β-位；装好后变成饱和环戊酮，再用烯胺装 α-位，互不打架！</div>
+    </div>
+  </div>
+
+  <!-- P11 -->
+  <div class="card">
+    <div class="phead"><span class="num b">P11</span><h3>环戊酮 + 乙炔钠 + 炔烃水合 → 1-乙酰基环戊烯</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-11.png" alt="P11 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切：</b><br>① 目标是环戊烯接乙酰基 <code>-COCH₃</code> → 先把双键逆水合回<b>α-羟基酮</b>；<br>② <code>-COCH₃</code> 由端炔 <code>-C≡CH</code> 按马氏规则水合（<code>H₂SO₄/HgSO₄</code>）直接变来；<br>③ 端炔醇由 <b>环戊酮 + HC≡CNa</b> 一步亲核加成！</div>
+      <div class="box-trap"><b>核心巧思：</b>记住 <b>-C≡CH 水合 = -COCH₃</b> 是逆合成中引入乙酰基的超级快捷通道！</div>
+    </div>
+  </div>
+
+  <!-- P12 / P15 -->
+  <div class="card">
+    <div class="phead"><span class="num r">P12 &amp; P15（PPT 重复两次必考！）</span><h3>交叉 Claisen + MVK Robinson 环化（保留酯基！）</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-12.png" alt="P12 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切：</b><br>① 目标是<b>3-苯基-4-乙氧羰基-2-环己烯-1-酮</b> → 看到六元环 α,β-不饱和酮，直接沿 C=C 双键切开（逆 Aldol），得 1,5-二酮；<br>② 1,5-二酮在 β-酮酸酯 α-位切开（逆 Michael）→ <b>苯甲酰乙酸乙酯 + 丁烯酮（MVK）</b>；<br>③ 苯甲酰乙酸乙酯由<b>苯甲酸乙酯（无α-H！）+ 乙酸乙酯</b>交叉 Claisen 制备！</div>
+      <div class="box-trap"><b>高能预警：</b>这道题在原 PPT 第 12 页和第 15 页<b>一字不差出现两次</b>！注意最后关环用 <code>EtONa, Δ</code>（无水醇钠），所以 <b>-CO₂Et 不会水解脱羧，完美保留在环上</b>！</div>
+    </div>
+  </div>
+
+  <!-- P13 -->
+  <div class="card" id="p13">
+    <div class="phead"><span class="num g">P13</span><h3>烯丙基格氏试剂 + 对溴苯甲醛 → 共轭苯乙烯二烯</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-13.png" alt="P13 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切：</b><br>共轭双键中靠近苯环的那个 C=C 逆水合回<b>苄醇</b> → 再切断成<b>对溴苯甲醛 + 烯丙基溴化镁</b>（无水乙醚加成，最后 H⁺ 脱水生成与苯环、端烯全共轭的稳定体系）。</div>
+      <div class="box-ok"><b>为什么对溴苯甲醛的 -Br 没反应？</b>芳基溴对格氏试剂完全惰性，只发生醛基的亲核加成！</div>
+    </div>
+  </div>
+
+  <!-- P14 -->
+  <div class="card">
+    <div class="phead"><span class="num g">P14（综合压轴）</span><h3>同一原料双分支偶联：Gilman 1,4-加成 + 缩醛保护制格氏试剂</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-14.png" alt="P14 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切（左右对称拆两半！）：</b><br>① 目标中间是个仲醇 <code>-CH(OH)-</code>，在它右边一刀切开 → <b>左半边是醛</b>（2-甲基环戊烷甲醛），<b>右半边是格氏试剂</b>（2-羟甲基环戊基溴化镁）；<br>② 左半边怎么从环戊烯甲醛来？用软亲核试剂 <b>(CH₃)₂CuLi 做 1,4-共轭加成</b>！<br>③ 右半边怎么来？先 <b>HBr 1,4-加成</b>引入 β-Br → <b>乙二醇保护醛基</b>（否则与 Mg 自毁！）→ 制格氏试剂 → 与左半边醛加成 → 酸水解同时脱保护回醛 → <b>NaBH₄</b> 还原成 -CH₂OH！</div>
+      <div class="box-trap"><b>必懂 3 大考点合一：</b>① Gilman 试剂专攻 1,4-加成；② HBr 对 α,β-不饱和醛也是 1,4-加成（Br 上 β 位）；③ 制格氏前必须用<b>乙二醇缩醛保护醛基</b>！</div>
+    </div>
+  </div>
+
+  <!-- P16 -->
+  <div class="card">
+    <div class="phead"><span class="num g">P16（神题！）</span><h3>≤3C 原料 → 4-氧代-2-羧甲基戊酸（Diels-Alder + 氧化开环！）</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-16.png" alt="P16 合成路线原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图怎么切（逆合成最高境界：先关环再切！）：</b><br>① 看到链状分子两端是 <b>1,6-二羰基关系</b>（一边甲基酮，一边 -CH₂COOH）→ 反向一关环，它就是 <b>1-甲基-4-氰基环己烯</b>被 <b>KMnO₄/H₃O⁺</b> 暴力氧化断双键 + 水解 -CN 的产物！<br>② 环己烯立刻 [4+2] D-A 切成 <b>异戊二烯 + 丙烯腈</b>（丙烯腈正好 3 个碳！）；<br>③ 异戊二烯由 <b>丙酮(3C) + 乙炔钠(2C)</b> 加成 → Al₂O₃ 脱水 → Lindlar 还原得到！</div>
+      <div class="box-ok"><b>一箭双雕试剂：</b><code>KMnO₄ / H₃O⁺</code> 既把三取代双键氧化断成「甲基酮 + 羧酸」，又把 <code>-CN</code> 酸性水解成第二个 <code>-COOH</code>！</div>
+    </div>
+  </div>
+
+  <!-- P17 -->
+  <div class="card" id="p17">
+    <div class="phead"><span class="num r">P17</span><h3>Wagner-Meerwein（瓦格纳-梅尔外因）碳正离子重排机理</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-17.png" alt="P17 重排机理原图"></div>
+    <div class="explain">
+      <div class="box-why"><b>看图 4 步走：</b>质子化 -OH → 脱 H₂O 生成<b>仲碳正离子</b> → 邻碳 1 个甲基发生 <b>1,2-迁移</b>生成更稳定的<b>叔碳正离子</b> → 失去不同位置的 β-H 生成三种烯烃（最左边的<b>四取代烯烃为主产物</b>）。</div>
+      <div class="box-ok"><b>驱动力记住一句话：</b>仲碳正离子 → 叔碳正离子（能量降低，热力学自发驱动）。</div>
+    </div>
+  </div>
+
+  <!-- P18 -->
+  <div class="card">
+    <div class="phead"><span class="num a">P18 留白题补全图解</span><h3>甲苯 + ≤2C 原料 → 对硝基肉桂醛</h3></div>
+    <div class="scheme-box">
+      <img src="figures/org_p18_route.png" alt="P18 完整合成路线结构图">
+      <div class="scheme-cap">图：已将原 PPT 第 18 页空白题补画为完整键线式合成路线（含定位顺序警示）</div>
+    </div>
+  </div>
+
+  <!-- P19 -->
+  <div class="card">
+    <div class="phead"><span class="num a">P19 留白题补全图解</span><h3>① 频哪醇双路径重排机理  ② 2,3-萘二甲酸酐 Hofmann 降解机理</h3></div>
+    <div class="scheme-box">
+      <img src="figures/org_p19_mech.png" alt="P19 双题完整机理结构图">
+      <div class="scheme-cap">图：已将原 PPT 第 19 页两道留白机理题补画为完整弯箭头电子/基团迁移机理图</div>
+    </div>
+  </div>
+
+  <!-- P20 -->
+  <div class="card">
+    <div class="phead"><span class="num">P20 前沿拓展</span><h3>不对称催化中的应用（J. Am. Chem. Soc. 2026）</h3></div>
+    <div class="scheme-box"><img src="figures/org2/slide-20.png" alt="P20 前沿应用原图"></div>
+    <p style="font-size:13.5px;color:#475569;margin:6px 0 0;">了解即可：手性配体 <b>L3</b> 催化 Ir 体系（Entry 9/13/14）以 <b>99% 收率、99% ee</b> 单一专一生成目标手性产物 <b>2a</b>，展示现代催化对传统酸重排副产物（1aa–1ad）的精准控制。</p>
+  </div>
+
+</div>
+</body>
+</html>

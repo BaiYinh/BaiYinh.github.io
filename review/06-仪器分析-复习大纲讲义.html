@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>仪器分析 · 图文复习大纲讲义</title>
+<style>
+  :root {
+    --primary: #D97706; --primary-dark: #92400E; --primary-light: #FFFBEB;
+    --blue: #2563EB; --green: #059669; --purple: #7C3AED; --red: #DC2626;
+    --bg: #F8FAFC; --card: #FFFFFF; --text: #1E293B; --muted: #64748B; --border: #E2E8F0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 28px 22px 60px; }
+  .hero { background: linear-gradient(135deg, #92400E 0%, #D97706 55%, #EA580C 100%); color: #fff; border-radius: 18px; padding: 34px 36px; margin-bottom: 24px; box-shadow: 0 12px 32px rgba(217,119,6,0.2); }
+  .hero-badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 999px; font-size: 12px; margin-bottom: 10px; }
+  .hero h1 { margin: 0 0 8px; font-size: 30px; }
+  .hero p { margin: 0; font-size: 15px; opacity: 0.92; }
+  .nav-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .nav-bar a { text-decoration: none; font-size: 13px; color: var(--primary-dark); background: #fff; border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; }
+  .nav-bar a:hover { background: var(--primary-light); border-color: var(--primary); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+  h2 { margin: 0 0 14px; font-size: 20px; color: var(--primary-dark); padding-bottom: 8px; border-bottom: 2px solid var(--primary-light); display: flex; align-items: center; gap: 8px; }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; color: #fff; background: var(--primary); }
+  .tag.blue { background: var(--blue); } .tag.green { background: var(--green); } .tag.purple { background: var(--purple); } .tag.red { background: var(--red); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.4px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #F1F5F9; font-weight: 700; }
+  tr:nth-child(even) td { background: #FFFDF5; }
+  .fig-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 14px 0; text-align: center; }
+  .fig-box img { max-width: 100%; height: auto; border-radius: 8px; }
+  .fig-cap { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .callout { border-left: 4px solid var(--primary); background: var(--primary-light); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 12px 0; font-size: 13.6px; }
+  .callout.blue { border-color: var(--blue); background: #EFF6FF; }
+  .formula { background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 8px; padding: 10px 14px; font-family: "Cambria Math", "Consolas", monospace; font-size: 13.8px; margin: 8px 0; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { padding: 4px 0; font-size: 14px; }
+  ul.check li::before { content: "☐ "; color: var(--primary); font-weight: 700; }
+  .footer { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 30px; }
+  @media print { body { background: #fff; } .nav-bar { display: none; } .card { box-shadow: none; break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div class="hero-badge">课程 06 / 06 · 依据《20仪器分析考试试卷A.pdf》及 m1–m12 课件</div>
+    <h1>仪器分析 · 图文复习大纲讲义</h1>
+    <p>系统整合光学分析（UV/荧光/AES/ICP/AAS/AFS）、色谱分析（GC/HPLC/IC）、电化学分析（电位/极谱/库仑）与必考计算模板</p>
+  </div>
+
+  <div class="nav-bar">
+    <a href="index.html">← 返回六科总览</a>
+    <a href="#sec-fig">方法选型矩阵</a>
+    <a href="#sec-chrom">1. 色谱分析</a>
+    <a href="#sec-atom">2. 原子光谱 AES/AAS/AFS</a>
+    <a href="#sec-mol">3. 分子光谱 UV/荧光</a>
+    <a href="#sec-elec">4. 电化学与极谱</a>
+    <a href="#sec-calc">5. 计算题母题模板</a>
+  </div>
+
+  <div class="card" id="sec-fig">
+    <h2><span class="tag">图解</span> 仪器分析核心方法体系对比与选型总览</h2>
+    <div class="fig-box">
+      <img src="figures/inst_matrix.png" alt="仪器分析方法对比与选型矩阵">
+      <div class="fig-cap">图 1：五大类仪器分析代表技术、信号原理、适用对象与核心定量判据总览</div>
+    </div>
+  </div>
+
+  <div class="card" id="sec-chrom">
+    <h2><span class="tag purple">色谱</span> 1. 色谱分离理论与 GC / HPLC 选型</h2>
+    <div class="formula">
+      塔板理论：n = 16(tR / W)² = 5.54(tR / W₁/₂)² &nbsp;|&nbsp; H = L / n &nbsp;&nbsp;|&nbsp;&nbsp; 调整保留时间：t'R = tR − tM<br>
+      van Deemter 方程：H = A + B/u + C·u &nbsp;&nbsp;|&nbsp;&nbsp; 分离度：Rs = 2(tR2 − tR1) / (W₁ + W₂) ≥ 1.5（基线分离）
+    </div>
+    <ul>
+      <li><b>低流速区峰扩展主因</b>：van Deemter 中的 <b>B/u 项（纵向扩散项）</b>；此时应选用<b>相对分子质量较大</b>的气体（如 N₂）作载气以减小扩散。</li>
+      <li><b>分配系数 K</b> = C<sub>固定相</sub> / C<sub>流动相</sub>；<b>分配比 k = K / β</b>（只与柱温、固定液性质、相比有关；改变柱长、流速<b>不改变 K</b>，但改变固定相量会改变 <b>k</b>）。</li>
+      <li><b>HPLC 提高柱效最有效途径</b>：<b>减小填料粒度</b>；<b>示差折光检测器（RID）</b>对流动相组成变化极敏感，<b>不能用于梯度洗脱！</b></li>
+      <li><b>常用检测器速配</b>：
+        <ul>
+          <li>含氯农药残留（卤素/电负性） → <b>电子捕获检测器（ECD）</b></li>
+          <li>痕量苯与二甲苯异构体（烃类有机物） → <b>氢火焰离子化检测器（FID）</b>（响应基于氢焰电离）</li>
+          <li>矿泉水中 F⁻、I⁻、NO₃⁻、SO₄²⁻ → <b>离子色谱法（IC）</b></li>
+          <li>按分子大小分离大分子 → <b>凝胶/排阻色谱（SEC / GPC）</b></li>
+        </ul>
+      </li>
+      <li><b>双光束分光光度计突出优点</b>：有效<b>抵消因光源强度波动而产生的误差</b>。</li>
+    </ul>
+  </div>
+
+  <div class="card" id="sec-atom">
+    <h2><span class="tag green">原子光谱</span> 2. AES / ICP-AES / AAS / AFS 对比与抗干扰</h2>
+    <table>
+      <tr><th>方法</th><th>核心特征与高频考题要点</th></tr>
+      <tr><td><b>AES / ICP-AES</b></td><td>光源温度最高的是 <b>ICP（高频电感耦合等离子体）</b>；定性须找到 <b>2–3 条灵敏线</b>，常用<b>铁谱</b>作波长标尺；内标法基本关系：<code>lg(I分析/I内标) = b lg c + lg a</code>；ICP-AES 基体效应小、线性宽、离子线强。</td></tr>
+      <tr><td><b>AAS（原子吸收）</b></td><td>属<b>线状光谱</b>；测易生成难解离氧化物的 <b>Al</b> 须用 <b>乙炔-笑气（N₂O）高温火焰</b>；测 <b>Ca</b> 加 <b>EDTA</b> 消除 <b>磷酸（PO₄³⁻）</b>化学干扰；<b>标准加入法</b>可消除<b>基体效应</b>；特征浓度公式：<code>C₀ = 0.0044 · C / A</code>。</td></tr>
+      <tr><td><b>背景吸收消除</b></td><td>分子吸收与光散射引起；消除法：<b>氘灯连续光源校正、塞曼效应（Zeeman）校正、自吸收背景校正</b>。</td></tr>
+      <tr><td><b>谱线变宽</b></td><td>原子无规则热运动引起的变宽称为<b>多普勒变宽（热变宽）</b>；此外还有自然变宽、劳伦茨变宽（压力）、斯塔克变宽。</td></tr>
+      <tr><td><b>AFS（原子荧光）</b></td><td>多数情况下利用<b>共振荧光</b>。</td></tr>
+    </table>
+  </div>
+
+  <div class="card" id="sec-mol">
+    <h2><span class="tag blue">分子光谱</span> 3. 紫外-可见光谱与分子荧光/磷光</h2>
+    <ul>
+      <li><b>电子跃迁能量顺序</b>：<code>σ→σ* &gt; n→σ* &gt; π→π* &gt; n→π*</code>。</li>
+      <li><b>分子荧光 vs 分子磷光</b>：荧光由 <code>S₁ → S₀</code>（单重态）；磷光经<b>系间窜越</b>至三重态 <code>T₁ → S₀</code>；发射波长 <b>λ<sub>em</sub> &gt; λ<sub>ex</sub></b>（<b>斯托克斯位移</b>）；且荧光发射波长<b>不随激发波长增大而改变</b>（Kasha 规则）。</li>
+    </ul>
+  </div>
+
+  <div class="card" id="sec-elec">
+    <h2><span class="tag red">电化学</span> 4. 电位分析、极谱法与库仑分析</h2>
+    <ul>
+      <li><b>离子选择电极（ISE）</b>：测水中微量氟首选<b>氟离子选择电极</b>；电位选择性系数 K<sub>ij</sub> 用于评估共存离子的干扰程度；玻璃电极内参比电极为 <b>Ag/AgCl 电极</b>。</li>
+      <li><b>极谱法核心</b>：极谱波形成的根本原因是<b>电极表面附近产生浓差极化</b>；<b>半波电位 E₁/₂</b> 用于定性，<b>极限扩散电流 i<sub>d</sub></b> 用于定量；经典极谱中扩散电流与汞柱高度平方根有关（催化波电流与汞柱高度无关）。</li>
+      <li><b>极谱三大干扰电流及消除</b>：① 残余电流（作图法扣除）；② 迁移电流（加过量<b>支持电解质</b>如 KCl）；③ 极谱极大（加微量极大抑制剂如明胶/Triton X-100）；此外通 N₂ 除溶解氧！</li>
+      <li><b>库仑分析</b>：分为<b>恒电位库仑</b>和<b>恒电流库仑（库仑滴定）</b>；测量消耗的<b>电量 Q</b>，先决条件是<b>电流效率 100%</b>。</li>
+    </ul>
+  </div>
+
+  <div class="card" id="sec-calc">
+    <h2><span class="tag">计算</span> 5. 仪器分析必考计算两大母题模板</h2>
+    <div class="callout blue">
+      <b>母题 ① 电位法测未知溶液 pH（298 K 能斯特方程）：</b><br>
+      标准缓冲液：<code>E标准 = K + 0.059 · pH标准</code>（或 <code>K − 0.059 · pH标准</code>，视电池极性写法！）；未知液直接作差：<br>
+      <code>pHₓ = pH标准 + (Eₓ − E标准) / 0.059</code>（检验方向：注意题目中玻璃电极在负极/左端时，E 随 [H⁺] 减小即 pH 增大而增大还是减小）。<br>
+      <b>母题 ② 色谱理论塔板数与达到 R=1.5 所需最短柱长：</b><br>
+      ① 由图读出 <code>tM、tR1、tR2、W2</code> → 算 <code>t'R = tR − tM</code>；<br>
+      ② <code>n = 16(tR2 / W2)²</code>（有效塔板数 <code>neff = 16(t'R2 / W2)²</code>）；<br>
+      ③ 利用 <code>R ∝ √L</code>（即 <code>L需 = L原 · (1.5 / R原)²</code>，或 <code>neff,需 = 16·R²·[α/(α−1)]²</code> 再乘有效塔板高度 <code>Heff</code>！）。
+    </div>
+    <ul class="check">
+      <li>背熟 van Deemter 方程三项意义及低速区选大分子量载气的原因</li>
+      <li>能区分 GC-FID / GC-ECD / HPLC-RID（不可梯度洗脱）/ 离子色谱适用对象</li>
+      <li>会对比 AES 与 AAS 异同、说明背景吸收来源与氘灯/塞曼校正法</li>
+      <li>熟练完成 298K 电池电动势求 pH、色谱分离度与最短柱长两类计算题</li>
+    </ul>
+  </div>
+
+  <div class="footer">📚 Google Drive 对应原文件：`20仪器分析考试试卷A.pdf`、`22仪器分析试卷.pdf`、`仪器分析习题解答.pdf`、`仪器分析课后习题答案汇总.pdf`、`m1–m12.pdf`</div>
+</div>
+</body>
+</html>
